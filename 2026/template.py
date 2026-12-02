@@ -1,17 +1,13 @@
 # /// script
 # dependencies = ['advent-of-code-data']
 # ///
-from aocd import get_data, submit
+from aocd import get_puzzle, submit
 from collections import Counter
 
 DAY=-1
 YEAR=2026
 
-data = get_data(year=YEAR, day=DAY)
-
-sample_data = '''
-'''.strip()
-expected_part_one = expected_part_two = None
+data = get_puzzle(year=YEAR, day=DAY)
 
 def part_one(data, attempt=False):
     result = None
@@ -27,8 +23,10 @@ def part_two(data, attempt=False):
     return result
 
 
-assert part_one(sample_data) == expected_part_one
-part_one(data)
+example = puzzle.examples[0]
 
-assert part_two(sample_data) == expected_part_two
-part_two(data)
+assert part_one(example.input_data) == int(example.answer_a)
+part_one(puzzle.input_data, attempt=True)
+
+assert part_two(example.input_data) == int(example.answer_b)
+part_two(puzzle.input_data, attempt=True)
