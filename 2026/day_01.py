@@ -1,22 +1,24 @@
 # /// script
 # dependencies = ['advent-of-code-data']
 # ///
-from aocd import get_puzzle, submit
 from collections import Counter
 
-DAY=1
+from aocd import get_puzzle, submit
+
+DAY = 1
 
 puzzle = get_puzzle(year=2026, day=DAY)
+
 
 def part_one(data, attempt=False):
     data = [int(i) for i in data.split()]
     c = Counter(data)
-    print(c.most_common(3)) 
+    print(c.most_common(3))
     values = []
-    for v,_ in c.most_common(3):
+    for v, _ in c.most_common(3):
         values.append(v)
 
-    result = values[0]*values[1]*values[2]
+    result = values[0] * values[1] * values[2]
     print(result)
 
     if attempt:
@@ -28,10 +30,10 @@ def part_two(data, attempt=False):
     data = [int(i) for i in data.split()]
     c = Counter(data)
     values = []
-    for v,_ in c.most_common()[-3:]:
+    for v, _ in c.most_common()[-3:]:
         values.append(v)
 
-    result = values[0]*values[1]*values[2]
+    result = values[0] * values[1] * values[2]
     print(result)
     if attempt:
         submit(result, part="b", day=DAY, year=2026, reopen=False)

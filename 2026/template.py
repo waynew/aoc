@@ -1,13 +1,15 @@
 # /// script
 # dependencies = ['advent-of-code-data']
 # ///
-from aocd import get_puzzle, submit
 from collections import Counter, namedtuple
 
-DAY=-1
-YEAR=2026
+from aocd import get_puzzle, submit
+
+DAY = -1
+YEAR = 2026
 
 puzzle = get_puzzle(year=YEAR, day=DAY)
+
 
 def part_one(data, attempt=False):
     result = None
