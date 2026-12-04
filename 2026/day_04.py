@@ -54,14 +54,14 @@ def find_shortest_pattern(barcode):
         extras_to_use = list(unique_letters)
         while extra_count + len(unique_letters) <= len(barcode):
             extra_count += 1
-            for combo in combinations(unique_letters, extra_count):
+            for combo in product(unique_letters, repeat=extra_count):
                 letters = ''.join(unique_letters) + ''.join(combo)
                 log.debug(f"Trying {letters}")
                 for option in permutations(letters):
                     pattern = ''.join(option) 
                     if check_pattern(pattern, barcode):
                         return pattern
-            log.debug(f'Count: {extra_count + len(unique_letters)} - len(barcode)')
+            log.debug(f'Count: {extra_count + len(unique_letters)} - {len(barcode)}')
 
 
         return barcode
@@ -86,6 +86,9 @@ def part_one(data, attempt=False):
 
 
 def part_two(data, attempt=False):
+    data = ''.join(data.split('\n'))
+    print(data)
+    result = part_one(data)
     result = None
     if attempt:
         submit(result, part="b", day=DAY, year=YEAR, reopen=False)
@@ -109,8 +112,24 @@ example = puzzle.examples[0]
 
 assert part_one(example.input_data) == int(example.answer_a)
 log.info("Sweet! We passed example! Trying with real data...")
-print(part_one(puzzle.input_data, attempt=False))
-exit()
+if False:
+    print(part_one(puzzle.input_data, attempt=True))
 
-assert part_two(example.input_data) == int(example.answer_b)
+example = '''
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+'''
+assert part_two(example) == 16
 part_two(puzzle.input_data, attempt=True)

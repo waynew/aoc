@@ -215,3 +215,26 @@ since that 100% should be found. `vrr`? `vvrr` for sure.
 Okay, logging says that it only looked for `rvr, `rvv` and `rvrv` which isn't
 right. Let's add some more logging.
 
+### 2026-12-04 09:53:59
+
+Okay something is *definitely* wrong here. It tries `vrvr` and then never hits
+combinations again. Or rather, passes on through, so clearly I don't grok how
+that one works.
+
+Ah. Yeah - it's not what I thought; `itertools.combinations('blerp', 40)` yeets
+itself. That's what's going on. I need to use `product` with `repeat` instead.
+
+I'm still going to be doing extra work, though, I think? Though that went fast.
+Cool, heck yeah!
+
+### 2026-12-04 10:05:55
+
+On to part B. Oh criminy lol. I may have to go through with the refactor here
+XD
+
+### 2026-12-04 10:10:53
+
+Oh that *definitely* needs help. 20s or so and we weren't even close to done
+with the example that only needs 16 long.
+
+My data is 20,000 chars long.
