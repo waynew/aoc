@@ -252,3 +252,52 @@ index/letter of the mismatch.
 
 Okay, I'm going to need to see the matching bits side by side (or top and
 bottom).
+
+### 2026-12-04 10:49:13
+
+Ahhhhh. I see that what I need to do is start filling in the matching barcode.
+I know where it starts, and I may not know what needs to have between this
+letter and the next, but I can find out!
+
+So I can walk the two patterns that way.
+
+### 2026-12-04 11:16:34
+
+Okay, so this is definitely heading in the right direction.
+
+I was just thinking that I could use the `? ` in the pattern against the final
+barcode, and that's true but I definitely have to check because it *could* be
+multiple letters.
+
+For instance:
+
+    rro???g?g?rrob??gyg?rrog??gvg?
+    rrob??g?
+
+We know things like this:
+
+    rro
+    rro???g
+
+Huh... okay so I was thinking that it *could* be:
+
+    rrob??g
+       ^   
+
+And maybe that's true! I guess we'll take this approach and see if it works;
+eagerly filling up the pattern. So here we'd choose the above and then... Hrm.
+
+Okay I was thinking that we might be able to know that `b` is the next letter
+but is that true? We at least know that we need to hit up to the `g` but maybe
+that's not right because our pattern *could* change if we extend. So it might
+end out at:
+
+    rro???g?g?rrob??gyg
+       ^
+
+As the pattern, and then the `b` is wrong. 
+
+Hey but what about bisection?
+
+If we take the full pattern we can divide it in half, half, half, half
+searching to see if it matches?
