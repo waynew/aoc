@@ -1,0 +1,109 @@
+# /// script
+# dependencies = ['advent-of-code-data']
+# ///
+from collections import *
+import math
+from itertools import *
+import logging
+import io
+
+
+from aocd import get_puzzle, submit
+logging.basicConfig(level=logging.DEBUG, filename='/tmp/aoc.log')
+log = logging.getLogger('day04')
+
+DAY = 4
+YEAR = 2026
+
+log.debug('getting puzzle')
+puzzle = get_puzzle(year=YEAR, day=DAY)
+log.debug('puzzle data got')
+
+
+def check_pattern(pattern, target):
+    '''
+    Return `True` if pattern matches the target, ignoring any `?` in the
+    target.
+    '''
+    for this, that in zip(cycle(pattern), target):
+        if that == '?':
+            continue
+        elif this != that:
+            return False
+    return True
+
+def find_shortest_pattern(barcode):
+    unique_letters = set(barcode.replace('?', ''))
+    log.debug(f'Unique letters: {unique_letters}')
+    if not unique_letters:
+        return 'r'
+    elif len(unique_letters) == 1:
+        return unique_letters.pop()
+    else:
+        minimum_pattern = max((len(sub), sub) for sub in barcode.split('?'))
+        log.debug(f"Smallest pattern {minimum_pattern}")
+        if len(minimum_pattern) <= len(unique_letters):
+            log.debug("Pattern should be found in permutations of unique letters")
+
+        for option in permutations(unique_letters):
+            pattern = ''.join(option)
+            if check_pattern(pattern, barcode):
+                return pattern
+
+        extra_count = 0
+        extras_to_use = list(unique_letters)
+        while extra_count + len(unique_letters) <= len(barcode):
+            extra_count += 1
+            for combo in combinations(unique_letters, extra_count):
+                letters = ''.join(unique_letters) + ''.join(combo)
+                log.debug(f"Trying {letters}")
+                for option in permutations(letters):
+                    pattern = ''.join(option) 
+                    if check_pattern(pattern, barcode):
+                        return pattern
+
+
+        return barcode
+
+def part_one(data, attempt=False):
+    log.debug(f"Data: {data}")
+    lines = io.StringIO(data.strip())
+    instructions = []
+    for line in lines:
+        pattern = find_shortest_pattern(barcode=line.strip())
+        instructions.append(pattern)
+        log.debug(f'line: {line!r} {pattern}')
+    result = sum(len(i) for i in instructions)
+    if attempt:
+        submit(result, part="a", day=DAY, year=YEAR, reopen=False)
+    return result
+
+
+def part_two(data, attempt=False):
+    result = None
+    if attempt:
+        submit(result, part="b", day=DAY, year=YEAR, reopen=False)
+    return result
+
+
+example = '''
+rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???
+'''
+
+res = part_one(example)
+log.debug(f"Part one result: {res}")
+assert res == 16
+
+example = puzzle.examples[0]
+
+assert part_one(example.input_data) == int(example.answer_a)
+log.info("Sweet! We passed example! Trying with real data...")
+part_one(puzzle.input_data, attempt=True)
+
+assert part_two(example.input_data) == int(example.answer_b)
+part_two(puzzle.input_data, attempt=True)

@@ -37,3 +37,148 @@ generating squares. Pre-computing all of the square coordinates and then
 comparing values would likely be much faster, but I probably won't come back
 and play with it. I did think about using `textual` to help visualize the
 problem process. :shrug:
+
+
+## Day 4
+
+[[`day_04.py`]]
+
+This one may be a bit more of a livestream thought process. I'm coming into
+this slightly more prepared; one of my SaltStack friends said it was a bit
+confusing, also didn't get great sleep last night. Knowing my brain is gonna be
+foggy and the puzzle tricky means I'm gonna have to make sure I'm doing simple
+things.
+
+THe first thing I notice is that I'm going to need to break things down. I'm
+starting to run this offline, though I do have the page and examples loaded.
+
+I want to ensure that my puzzle input matches the expected output; `assert
+result == 16`.
+
+I was thinking about doing splitlines but honestly that doesn't matter too much
+for this problem since each line is distinct. Just using `io` and doing `for
+line in file:`  is actually probably better. So I'll do that.
+
+So now I can break it down into lines. I know that the color pattern is
+`roygbv` (RIP indigo), so I know that I'm going to need to build my pattern out
+of that.
+
+If it's going to be repeating maybe I can use zip? Or izip/`zip_longest`? Well,
+`zip_longest` is to just keep returning the `fillvalue` so that won't work very
+well. I should go ahead and add `from itertools import *` to my template
+though.
+
+Oh, `logging` + `lnav` will probably be more useful than just print logging
+from here on out so I'm going to take that approach. `/tmp/aoc.log` is probably
+a good approach and `basicConfig` will handle setting all of that up for me.
+
+Okay, so now let's take a look at the sequences. Well, what if I multiply out
+this pattern to try and build a pattern? I'm thinking if I do something like
+
+    roygbvroygbv
+    rgbrgbrgbr
+
+Then I can slowly whittle down the non-matching values in the pattern until I
+get what matches, e.g. remove the `o` and have:
+
+    rygbvrygbv
+    rgbrgbrgbr
+
+then `y` to make `rgbv`
+
+    rgbvrgbvrg
+    rgbrgbrgbr
+
+Finally `s/v//` for `rgb`:
+
+    rgbrgbrgbrgb
+    rgbrgbrgbr
+
+And hey look, we match now!
+
+So... oh hey! I just used `deque` which I think should iterate forever? If
+that's the case then I can actually just build a list:
+
+    order = list('roygbv')
+
+And then turn that into a deque... and I guess I can pop the value out of the
+deque? 🤔 Might be overcomplicating it.
+
+Okay, so looks like deque doesn't... oh hey there's `itertools.repeat`. That's
+exactly what I want. Oh wait no it isn't. I need cycle. Apparently it's been
+too long since I've been in here 😅 and I don't even need zip_longest!
+
+I should be able to use `break/else` in the zipped sequence to find this
+pattern.
+
+Though. Now that I'm thinking a bit more -- are there tricks? I'm starting from
+the longest; I should start from the shortest:
+
+    rrrrrrrrr
+    rgbrgbrgbr
+
+Then `rg`:
+
+    rgrgrgrgrg
+    rgbrgbrgbr
+
+And finally, `rgb`. I should be able to use islice for this. Let's play?
+
+    >>> from itertools import islice
+    >>> for thing in islice('smooth'):
+    ...     print(thing)
+    ...
+    Traceback (most recent call last):
+      File "<python-input-1>", line 1, in <module>
+        for thing in islice('smooth'):
+                     ~~~~~~^^^^^^^^^^
+    TypeError: islice expected at least 2 arguments, got 1
+
+Ah, so is stop the length? Oh. I guess I don't even really need that I can just
+slice it myself, derp.
+
+### 2026-12-04 07:37:10
+
+Oooo. Okay so I'm on the right track here but clearly made a goof. I'm trying
+to simply remove whatever doesn't match instead of removing... huh. Looking
+back at the instructions it could actually be any sequence. `bvbg` repeats, and
+there aren't any other colors. So `roygbv` doesn't have anything to do with the
+order. Derp.
+
+So scaling it back, what I need to do is:
+
+1. Find the order that letters appear
+2. Find the shortest sequence of those letters that match the line
+
+I had initially thought a tree might be useful in this problem, and I still
+think it might? Though I'm not 100% certain how it would apply.
+
+### 2026-12-04 07:52:20
+
+Okay; I think this is the right track. Let's start with the *minimum* length,
+which is simply a set of the unique possible letters.
+
+If the number is less than 2 (0 or 1) then we can simply return 1.
+
+### 2026-12-04 08:04:27
+
+Okay, I can use permutations to check the shortest patterns. I'd probably end
+out doing repeated work if we do that for each letter that we can add, though.
+But maybe not. I definitely need to re-implement my pattern checking with the
+cycle though. That part worked a treat.
+
+### 2026-12-04 08:09:21
+
+Okay, that worked great for the short sequences. Let's just try brute force and
+see if adding new letters is a pain.
+
+### 2026-12-04 08:12:55
+
+I'm thinking that there's a good approach to be had for grabbing the longest
+sequence from the barcode and trying those with adding letters.
+
+After all, we know that it has to be in there. For instance
+
+    ??bg?v??
+
+This *must* contain `bg` as a sequence. So trying `vgb` and `bgv` makes sense.

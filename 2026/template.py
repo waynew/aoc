@@ -2,8 +2,14 @@
 # dependencies = ['advent-of-code-data']
 # ///
 from collections import Counter, namedtuple
+import logging
+import io
 
+from itertools import *
 from aocd import get_puzzle, submit
+
+logging.basicConfig(level=logging.DEBUG, filename='/tmp/aoc.log')
+log = logging.getLogger('dayXX')
 
 DAY = -1
 YEAR = 2026
