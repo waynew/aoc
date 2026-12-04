@@ -46,6 +46,18 @@ def first_mismatch(pattern, target):
     return None
 
 
+def up_to_mismatch(pattern, target):
+    good_pat = []
+    target = []
+    for longest, (this, that) in enumerate(zip(cycle(pattern), target)):
+        good_pat.append(this)
+        target.append(that)
+        if that == '?':
+            continue
+        elif this != that:
+            break
+    return ''.join(good_pat), ''.join(target)
+
 
 def find_shortest_pattern(barcode):
     unique_letters = set(barcode.replace('?', ''))
@@ -94,6 +106,7 @@ def search_shortest_pattern(barcode):
         print(mismatch)
         pattern.append(mismatch[1])
         print(first_mismatch(pattern, barcode))
+        print('\n'.join(up_to_mismatch(pattern, barcode)))
         break
     log.debug(f"Pattern {pattern}")
     return ''.join(pattern)
