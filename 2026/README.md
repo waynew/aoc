@@ -182,3 +182,36 @@ After all, we know that it has to be in there. For instance
     ??bg?v??
 
 This *must* contain `bg` as a sequence. So trying `vgb` and `bgv` makes sense.
+
+### 2026-12-04 09:25:19
+
+Took a bit of a break, but I was right. We were too high. But I'm on the right
+track about a tree/bfs approach I think. 
+
+We know:
+
+1. `?` means any or every letter.
+2. `*` any letter matches that letter.
+3. Any sequence of two letters requires that sequence in the final answer.
+4. Sequences at the start of the pattern must start our minimum sequence.
+5. Any other sequence can appear roughly anywhere.
+
+sooo.
+
+Let's check for the ones that we don't /know/. I'm going to start with the ones
+that I'm actually probably sure of.
+
+### 2026-12-04 09:40:48
+
+Looks like that's fine. Every one of those looks correct, so it's going to be
+one of the weirder cases. Looks like there are ~590 that I'm not positive
+about. Oh. I see. There are some that I didn't find at all.
+
+    ??rr??v
+
+Huh. That doesn't make sense, I'm deffo not doing the right matching there
+since that 100% should be found. `vrr`? `vvrr` for sure.
+
+Okay, logging says that it only looked for `rvr, `rvv` and `rvrv` which isn't
+right. Let's add some more logging.
+

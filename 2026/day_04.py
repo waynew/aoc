@@ -61,6 +61,7 @@ def find_shortest_pattern(barcode):
                     pattern = ''.join(option) 
                     if check_pattern(pattern, barcode):
                         return pattern
+            log.debug(f'Count: {extra_count + len(unique_letters)} - len(barcode)')
 
 
         return barcode
@@ -69,10 +70,15 @@ def part_one(data, attempt=False):
     log.debug(f"Data: {data}")
     lines = io.StringIO(data.strip())
     instructions = []
+    f = open('/tmp/questions.txt', 'w')
     for line in lines:
-        pattern = find_shortest_pattern(barcode=line.strip())
+        line = line.strip()
+        pattern = find_shortest_pattern(barcode=line)
         instructions.append(pattern)
+        if len(pattern) > 3:
+            print(line, pattern, file=f)
         log.debug(f'line: {line!r} {pattern}')
+    f.close()
     result = sum(len(i) for i in instructions)
     if attempt:
         submit(result, part="a", day=DAY, year=YEAR, reopen=False)
@@ -103,7 +109,8 @@ example = puzzle.examples[0]
 
 assert part_one(example.input_data) == int(example.answer_a)
 log.info("Sweet! We passed example! Trying with real data...")
-part_one(puzzle.input_data, attempt=True)
+print(part_one(puzzle.input_data, attempt=False))
+exit()
 
 assert part_two(example.input_data) == int(example.answer_b)
 part_two(puzzle.input_data, attempt=True)
