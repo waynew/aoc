@@ -116,6 +116,11 @@ def search_shortest_pattern(barcode):
     return ''.join(pattern)
 
 
+def break_pattern(part, barcode):
+    if check_pattern(part, barcode):
+        return part
+
+
 
 def part_one(data, attempt=False):
     log.debug(f"Data: {data}")
@@ -136,9 +141,19 @@ def part_one(data, attempt=False):
     return result
 
 
+
+
+def blarp(data):
+    barcode = data
+    minimum_pattern = max((len(sub), sub) for sub in barcode.split('?'))
+    pattern = minimum_pattern[1]
+    required_letters = set(barcode.replace('?', ''))
+    print(required_letters)
+    return data
+
 def part_two(data, attempt=False):
     data = ''.join(data.split('\n'))
-    result = len(search_shortest_pattern(data))
+    result = blarp(data)
     if attempt:
         submit(result, part="b", day=DAY, year=YEAR, reopen=False)
     return result
