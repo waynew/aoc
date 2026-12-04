@@ -238,3 +238,17 @@ Oh that *definitely* needs help. 20s or so and we weren't even close to done
 with the example that only needs 16 long.
 
 My data is 20,000 chars long.
+
+### 2026-12-04 10:35:45
+
+Okay, so I think I'm seeing the right approach here. I'm pretty certain that I
+want to take the pattern that I know I have to start with and then start adding
+letters that I need to add. That might actually be wrong and I need to use some
+kind of tree to assemble the existing patterns up into the full pattern, but
+we're going to try this approach. I just need to change my match to return the
+index/letter of the mismatch.
+
+### 2026-12-04 10:40:57
+
+Okay, I'm going to need to see the matching bits side by side (or top and
+bottom).

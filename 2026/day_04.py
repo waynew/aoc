@@ -25,12 +25,27 @@ def check_pattern(pattern, target):
     Return `True` if pattern matches the target, ignoring any `?` in the
     target.
     '''
-    for this, that in zip(cycle(pattern), target):
+    for longest, (this, that) in enumerate(zip(cycle(pattern), target)):
         if that == '?':
             continue
         elif this != that:
+            log.debug(f'Longest match: {longest}/{len(target)}')
             return False
     return True
+
+def first_mismatch(pattern, target):
+    '''
+    Compare `pattern` to `target` and return the index and char of the first
+    mismatched letter. Return None if the pattern matches the target.
+    '''
+    for longest, (this, that) in enumerate(zip(cycle(pattern), target)):
+        if that == '?':
+            continue
+        elif this != that:
+            return longest, that
+    return None
+
+
 
 def find_shortest_pattern(barcode):
     unique_letters = set(barcode.replace('?', ''))
@@ -66,6 +81,25 @@ def find_shortest_pattern(barcode):
 
         return barcode
 
+
+def search_shortest_pattern(barcode):
+    minimum_pattern = max((len(sub), sub) for sub in barcode.split('?'))
+    log.debug(f'Min pattern {minimum_pattern}')
+    if barcode[0] != '?':
+        pattern = list(barcode[:barcode.find('?')])
+    else:
+        pattern = []
+
+    while mismatch := first_mismatch(pattern, barcode):
+        print(mismatch)
+        pattern.append(mismatch[1])
+        print(first_mismatch(pattern, barcode))
+        break
+    log.debug(f"Pattern {pattern}")
+    return ''.join(pattern)
+
+
+
 def part_one(data, attempt=False):
     log.debug(f"Data: {data}")
     lines = io.StringIO(data.strip())
@@ -87,9 +121,7 @@ def part_one(data, attempt=False):
 
 def part_two(data, attempt=False):
     data = ''.join(data.split('\n'))
-    print(data)
-    result = part_one(data)
-    result = None
+    result = len(search_shortest_pattern(data))
     if attempt:
         submit(result, part="b", day=DAY, year=YEAR, reopen=False)
     return result
@@ -104,15 +136,15 @@ o??v???y
 ???
 '''
 
-res = part_one(example)
-log.debug(f"Part one result: {res}")
-assert res == 16
-
-example = puzzle.examples[0]
-
-assert part_one(example.input_data) == int(example.answer_a)
-log.info("Sweet! We passed example! Trying with real data...")
 if False:
+    res = part_one(example)
+    log.debug(f"Part one result: {res}")
+    assert res == 16
+
+    example = puzzle.examples[0]
+
+    assert part_one(example.input_data) == int(example.answer_a)
+    log.info("Sweet! We passed example! Trying with real data...")
     print(part_one(puzzle.input_data, attempt=True))
 
 example = '''
