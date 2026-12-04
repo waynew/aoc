@@ -301,3 +301,16 @@ Hey but what about bisection?
 
 If we take the full pattern we can divide it in half, half, half, half
 searching to see if it matches?
+
+### 2026-12-04 13:04:34
+
+🤦 Okay. That was ridiculous.
+
+I know there's a better way to do that but... oof.
+
+It's pretty obvious that by this point making a choice to name things was no
+longer important. I had the epiphany that I didn't really need to get the
+*actual* barcode sequence. `?` was a red herring. We can find the minimum
+pattern to start with, and then we can start reaching from there. I could have
+also ensured that we had all of the required letters but... turns out I didn't
+need to.

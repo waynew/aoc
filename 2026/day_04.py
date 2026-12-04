@@ -49,14 +49,21 @@ def first_mismatch(pattern, target):
 def up_to_mismatch(pattern, target):
     good_pat = []
     good_target = []
+    mismatches = []
+    bonk_pat = []
+    bonk_floop = []
     for longest, (this, that) in enumerate(zip(cycle(pattern), target)):
         good_pat.append(this)
         good_target.append(that)
-        if that == '?':
-            continue
+        if that == '?' or this == '?' or this == that:
+            mismatches.append(' ')
+            bonk_pat.append(' ')
+            bonk_floop.append(' ')
         elif this != that:
-            break
-    return ''.join(good_pat), ''.join(good_target)
+            mismatches.append('V')
+            bonk_pat.append(this)
+            bonk_floop.append(that)
+    return ''.join(bonk_pat),''.join(bonk_floop),''.join(mismatches), ''.join(good_pat), ''.join(good_target)
 
 
 def find_shortest_pattern(barcode):
@@ -148,8 +155,17 @@ def blarp(data):
     minimum_pattern = max((len(sub), sub) for sub in barcode.split('?'))
     pattern = minimum_pattern[1]
     required_letters = set(barcode.replace('?', ''))
-    print(required_letters)
-    return data
+    #print(required_letters)
+
+    for i in range(len(minimum_pattern), len(barcode)):
+        d = up_to_mismatch(barcode[:i], barcode)
+        log.debug(f"le {i}")
+        if not('V') in d[2]:
+            break
+    print(i)
+    print('\n'.join(d))
+
+    return i
 
 def part_two(data, attempt=False):
     data = ''.join(data.split('\n'))
