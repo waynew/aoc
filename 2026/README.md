@@ -317,4 +317,7 @@ need to.
 
 ## Day 5
 
-[[day_05.py]]
+[day_05.py]
+
+
+[day_05.py]: day_05.py
