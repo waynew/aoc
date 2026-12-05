@@ -5,12 +5,12 @@
 
 ## Day 1
 
-[[`day_01.py`]]
+[day_01.py]
 As usual, Day 1 is pretty easy. Python's Counter makes this a trivial problem.
 
 ## Day 2
 
-[[`day_02.py`]]
+[day_02.py]
 
 This wasn't really awful, except that I was *very* tired. If you've ever coded
 on too-little sleep then you know. Part 1 was pretty trivial again. Previous
@@ -22,7 +22,7 @@ The biggest thing that tripped me up was not realizing I needed to
 
 ## Day 3
 
-[[`day_03.py`]]
+[day_03.py]
 
 All in all, not *too* bad. In prior years I may have just given up at this
 point because the effort wasn't really proportionate to the reward of just
@@ -41,7 +41,7 @@ problem process. :shrug:
 
 ## Day 4
 
-[[`day_04.py`]]
+[day_04.py]
 
 This one may be a bit more of a livestream thought process. I'm coming into
 this slightly more prepared; one of my SaltStack friends said it was a bit
@@ -319,5 +319,23 @@ need to.
 
 [day_05.py]
 
+Okay, so we want to know all the numbers we can reach with 3 button presses?
+That sounds like a tree. Do we want a tree?
 
+Or dynamic programming, I suppose. But let's give recursion a shot here.
+
+### 2026-12-05 10:10:52
+
+Okay, looks like we're pretty OK here. I think I have a function for apply
+button to value.
+
+[day_01.py]: day_01.py
+[day_02.py]: day_02.py
+[day_03.py]: day_03.py
+[day_04.py]: day_04.py
 [day_05.py]: day_05.py
+[day_06.py]: day_06.py
+[day_07.py]: day_07.py
+[day_010.py]: day_010.py
+[day_011.py]: day_011.py
+[day_012.py]: day_012.py
