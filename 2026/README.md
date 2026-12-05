@@ -329,6 +329,17 @@ Or dynamic programming, I suppose. But let's give recursion a shot here.
 Okay, looks like we're pretty OK here. I think I have a function for apply
 button to value.
 
+### 2026-12-05 10:21:24
+
+Okay, application function is fine (first time using a match case in Python)
+but this recursive approach isn't right.
+
+My base case: We have 1 press left. We should return the current state,
+modified by each button press.
+
+Otherwise, return every state after button press for each button in the
+buttons.
+
 [day_01.py]: day_01.py
 [day_02.py]: day_02.py
 [day_03.py]: day_03.py

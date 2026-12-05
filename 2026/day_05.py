@@ -43,7 +43,11 @@ def possible_states(buttons, state=0, presses_left=0):
     log.debug(f"left: {presses_left} buttons: {buttons} states: {states}")
     if presses_left <= 1:
         return states
-    return states + possible_states(buttons, state=state, presses_left=presses_left-1)
+
+    for state in states:
+        states.extend(possible_states(buttons, state=state, presses_left=presses_left-1))
+    log.debug(f"possible states here? {states}")
+    return states
 
 
 def part_one(data, attempt=False):
