@@ -314,3 +314,7 @@ longer important. I had the epiphany that I didn't really need to get the
 pattern to start with, and then we can start reaching from there. I could have
 also ensured that we had all of the required letters but... turns out I didn't
 need to.
+
+## Day 5
+
+[[day_05.py]]
