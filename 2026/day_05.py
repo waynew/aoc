@@ -5,6 +5,7 @@ from collections import Counter, namedtuple
 import logging
 import io
 
+from functools import lru_cache
 from itertools import *
 from aocd import get_puzzle, submit
 
@@ -39,22 +40,23 @@ def apply_func(button, value):
             return value * 10 + a
 
 def possible_states(buttons, state=0, presses_left=0):
-    states = [apply_func(button, state) for button in buttons]
-    log.debug(f"left: {presses_left} buttons: {buttons} states: {states}")
-    if presses_left <= 1:
-        return states
-
-    for state in states:
-        states.extend(possible_states(buttons, state=state, presses_left=presses_left-1))
-    log.debug(f"possible states here? {states}")
-    return states
+    states = set()
+    states.add((None, state))
+    for press in range(presses_left):
+        log.debug(f"States: {states}")
+        to_add = set()
+        for button in buttons:
+            to_add.update((button, apply_func(button, state[1])) for state in states)
+        states.update(to_add)
+    return set(state[1] for state in states)
 
 
 def part_one(data, attempt=False):
-    states = possible_states(buttons=data.strip().split(), presses_left=3)
+    states = possible_states(buttons=tuple(data.strip().split()), presses_left=3)
     log.debug(f"States: {states}")
-    states = set(states)
-    result = len(states)
+    for state in sorted(states):
+        log.debug(f'\t{state}')
+    result = sum(states)
     if attempt:
         submit(result, part="a", day=DAY, year=YEAR, reopen=False)
     return result
@@ -71,8 +73,9 @@ example = puzzle.examples[0]
 
 print(apply_func('[/7]', 118))
 print(apply_func('[/7]', 16))
-log.debug(f'input {example.input_data} expected {example.answer_a}')
-assert part_one(example.input_data) == int(example.answer_a)
+p1 = part_one(example.input_data)
+log.debug(f'input {example.input_data} expected {example.answer_a} - was {p1}')
+assert p1 == int(example.answer_a)
 part_one(puzzle.input_data, attempt=True)
 
 assert part_two(example.input_data) == int(example.answer_b)

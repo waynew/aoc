@@ -340,6 +340,11 @@ modified by each button press.
 Otherwise, return every state after button press for each button in the
 buttons.
 
+### 2026-12-05 10:34:28
+
+Yeah, that's not working well. I'm pretty sure our search is far too deep. Even
+with LRU cache I'm doing too much work here. Let's pivot to a DP approach
+
 [day_01.py]: day_01.py
 [day_02.py]: day_02.py
 [day_03.py]: day_03.py
