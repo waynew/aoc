@@ -345,6 +345,19 @@ buttons.
 Yeah, that's not working well. I'm pretty sure our search is far too deep. Even
 with LRU cache I'm doing too much work here. Let's pivot to a DP approach
 
+### 2026-12-05 10:46:50
+
+Yep. that worked. Shouldn't be too much more difficult to extend this. Funny
+thing is it might have been easy to modify the recursive approach to just use
+the same function but hey, whatever.
+
+### 2026-12-05 10:56:07
+
+Ah, sweet. Had a slight goof where I was doing `to_add` instead of
+`to_add.difference(states)`, but got that sorted, easy peasy lemon squeezy.
+
+
+
 [day_01.py]: day_01.py
 [day_02.py]: day_02.py
 [day_03.py]: day_03.py

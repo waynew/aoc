@@ -51,6 +51,24 @@ def possible_states(buttons, state=0, presses_left=0):
     return set(state[1] for state in states)
 
 
+def possible_states_with_limit(buttons, state=0, digit_limit=4):
+    states = set()
+    states.add(0)
+    changed = True
+    while changed:
+        log.debug(f"States: {states}")
+        to_add = set()
+        for button in buttons:
+            to_add.update(apply_func(button, state) for state in states)
+        changed = False
+        for change in to_add.difference(states):
+            if len(str(change)) <= 4:
+                changed = True
+                states.add(change)
+    return states
+
+
+
 def part_one(data, attempt=False):
     states = possible_states(buttons=tuple(data.strip().split()), presses_left=3)
     log.debug(f"States: {states}")
@@ -63,7 +81,13 @@ def part_one(data, attempt=False):
 
 
 def part_two(data, attempt=False):
-    result = None
+    log.debug('Part two')
+    states = possible_states_with_limit(buttons=tuple(data.strip().split()))
+    log.debug(f"States: {states}")
+    for state in sorted(states):
+        log.debug(f'\t{state}')
+    result = sum(states)
+    log.debug(f"Result {result}")
     if attempt:
         submit(result, part="b", day=DAY, year=YEAR, reopen=False)
     return result
