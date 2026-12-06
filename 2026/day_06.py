@@ -47,7 +47,13 @@ def find_corners(graph):
     for node, connections in graph.items():
         if len(connections) == 2:
             corners.append(node)
+    assert len(corners) == 4, f"We did not have 4 corners: {corners}"
 
+    start_from = corners[0]
+
+    to_a = distance_to(from_=start_from, to=to_a)
+    to_b = distance_to(from_=start_from, to=to_b)
+    to_c = distance_to(from_=start_from, to=to_c)
     print(corners)
 
 

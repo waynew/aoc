@@ -450,6 +450,11 @@ The easy answer should be just based on distance. Given:
 3 is 2 edgets from 4, but 4 edges from 2. Also 2 edges from 7. So it should be
 pretty trivial to get those numbers.
 
+### 2026-12-06 10:36:19
+
+Hm. Not sure I like this corner code, I think it might read better refactored.
+But maybe not.
+
 [day_01.py]: day_01.py
 [day_02.py]: day_02.py
 [day_03.py]: day_03.py
