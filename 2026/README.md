@@ -357,6 +357,98 @@ Ah, sweet. Had a slight goof where I was doing `to_add` instead of
 `to_add.difference(states)`, but got that sorted, easy peasy lemon squeezy.
 
 
+## Day 6
+
+[day_06.py]
+
+This one looks interesting. Unless I'm mistaken, there will be a bit of trick
+to it, but maybe not.
+
+Stepping through the example:
+
+    7--8
+
+Then
+
+
+    7--8--6--9
+
+And now we can't just keep going in lines. We could randomly choose:
+
+          1--4
+          |
+    7--8--6--9
+
+And now, how do we connect 5 to 7 and 6? We could shift stuff around...
+
+          1--4
+          |
+       8--6--9
+          |
+       5--7
+       
+But it's not obvious. We'll have to think about it. I don't think that anything
+is going to have more than 4 connections, since they're orthogonally connected.
+I guess I'll do a quick check
+
+### 2026-12-05 23:49:11
+
+Yep, 4 is the most, so we know they're gonna be on the inside. We might need to
+look at some kind of flip but I don't know if we'll need that for sure. There
+should be 4 corners... More than 4 with 2, but those aren't completely
+accurate, becuase 2-3 == 3-2. Maybe I should switch to edges instead. Except
+that won't really work, since each edge just has two lights. But the lights
+could be connected differently before I know that my 2 is accurate.
+
+### 2026-12-06 08:56:22
+
+Okay, a quick data-fix. I know that each "light" connects to other ones, and
+that 2->3 == 3->2.
+
+It's possible that the data contains both links. So I think I'm going to make
+an arbitrary decision that the links come from the smallest numbers. So the
+above example, as far as we got it:
+
+    {1: {4, 6},
+    #No 4, since it doesn't connect to any "larger" numbers
+     5: {7},
+     6: {7, 8, 9},
+    }
+
+So 6 doesn't keep the connection to... okay so thinking about it, that doesn't
+make any sense. I could navigate it that way but what I actually need to do is
+go fill in those missing(?) links that I wasn't sure about last night.
+
+### 2026-12-06 09:06:14
+
+Okay, we haz it working. I have too many things with "connection" in their name
+and had goofed with
+
+        for conn in all_connections:
+            all_connections[conn].add(node)
+
+Do you see what the problem would be?
+
+Anyway, that confirms that the most any node gets is 4 connections.
+
+### 2026-12-06 09:08:43
+
+Flippin' sweet. Our data does, in fact, only have 4 "corners", i.e. nodes that
+have only two connections.
+
+So the next task is to determine which of the nodes are kitty-corner. Catty
+corner? Opposite corners?
+
+The easy answer should be just based on distance. Given:
+
+    4--9--2
+    |  |  |
+    1--6--5
+    |  |  |
+    3--8--7
+
+3 is 2 edgets from 4, but 4 edges from 2. Also 2 edges from 7. So it should be
+pretty trivial to get those numbers.
 
 [day_01.py]: day_01.py
 [day_02.py]: day_02.py
