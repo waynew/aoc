@@ -455,6 +455,49 @@ pretty trivial to get those numbers.
 Hm. Not sure I like this corner code, I think it might read better refactored.
 But maybe not.
 
+### 2026-12-06 12:21:15
+
+Been doing other things, coming to look at this for a bit, I think I want to
+track threads... oh. Now that's a thought.
+
+I *should* know what only has 3 connections, which would be edge pieces. So I
+can just pick a corner and start building out the chart. Hmmmm! Lemme try that.
+
+### 2026-12-06 14:20:43
+
+Oh. I don't need to seek. I can *know*.
+
+I just need to convert graph to map. Give me a corner, any corner. How about 7?
+Or 2.
+
+    2
+
+Let's do it both ways:
+
+I can pick 5 and work my way across:
+
+    2--5--7
+
+Now I can go over the row - 2 only has 9 left
+
+    2--5--7
+    |
+    9
+
+5 only has 6 left
+
+    2--5--7
+    |  |
+    9--6
+
+And 7 only has 8
+
+    2--5--7
+    |  |  |
+    9--6--8
+
+We build up the rest of the map like this.
+
 [day_01.py]: day_01.py
 [day_02.py]: day_02.py
 [day_03.py]: day_03.py

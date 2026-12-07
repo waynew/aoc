@@ -3,6 +3,8 @@
 # ///
 import io
 import logging
+import random
+import copy
 from collections import Counter, defaultdict, namedtuple
 from itertools import *
 
@@ -42,6 +44,7 @@ def check_things(data):
     )
 
 
+
 def find_corners(graph):
     corners = []
     for node, connections in graph.items():
@@ -49,12 +52,36 @@ def find_corners(graph):
             corners.append(node)
     assert len(corners) == 4, f"We did not have 4 corners: {corners}"
 
+    log.debug(f"Found corners: {corners}")
     start_from = corners[0]
 
-    to_a = distance_to(from_=start_from, to=to_a)
-    to_b = distance_to(from_=start_from, to=to_b)
-    to_c = distance_to(from_=start_from, to=to_c)
-    print(corners)
+    return corners
+
+
+def graph_to_map(graph):
+    corners = find_corners(graph)
+    graph = copy.deepcopy(graph)
+    start = random.choice(corners)
+    start = '4'
+    row = [start]
+
+    for thing in graph[start]:
+        for next_thing in graph[thing]:
+            if len(graph[next_thing]) == 3:
+                row.append(next_thing)
+                break
+            elif len(graph[next_thing]) == 2:
+                row.append(next_thing)
+                print(row)
+                map.append(row)
+                row = []
+
+
+        print(thing, graph[thing])
+
+    print('map\n', map)
+        
+
 
 
 def data_to_graph(data):
@@ -93,7 +120,9 @@ example = """
 """.strip()
 
 graph = data_to_graph(example)
-corners = find_corners(graph)
+map_ = graph_to_map(graph)
+print(map_)
+#corners = find_corners(graph)
 print(graph)
 
 exit()
