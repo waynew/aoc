@@ -58,30 +58,36 @@ def find_corners(graph):
     return corners
 
 
+def is_corner(graph, item):
+    return len(graph[item]) == 2
+
+def is_side(graph, item):
+    return len(graph[item]) == 3
+
+
 def graph_to_map(graph):
     corners = find_corners(graph)
-    graph = copy.deepcopy(graph)
-    start = random.choice(corners)
-    start = '4'
-    row = [start]
+    graph = {k: list(v) for k,v in graph.items()}
+    seen = set()
+    here = random.choice(corners)
+    here = '4'
+    rows = []
+    row = []
 
-    for thing in graph[start]:
-        for next_thing in graph[thing]:
-            if len(graph[next_thing]) == 3:
-                row.append(next_thing)
-                break
-            elif len(graph[next_thing]) == 2:
-                row.append(next_thing)
-                print(row)
-                map.append(row)
-                row = []
+    prev = None
+    row_i = 0
+    for pass_ in (0, 1):
+        seen.add(here)
+        row.append(here)
+        next_light = graph[here][0]
 
 
-        print(thing, graph[thing])
+        if is_corner(next_light):
+            rows.append(row)
+            print('le rows', rows)
+            row = []
 
-    print('map\n', map)
-        
-
+        print(rows)
 
 
 def data_to_graph(data):
