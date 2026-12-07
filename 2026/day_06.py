@@ -252,12 +252,35 @@ def part_two(data, attempt=False, coords_for='7', shift_to={'1': (42,30), '2': (
     print('my grid')
     for row in grid[::-1]:
         print('\t'.join(r.value for r in row))
+
     for x in range(len(grid[0])):
         for y in range(len(grid)):
             if grid[y][x].value == coords_for:
                 coords = (x,y)
                 break
+
+    origin, id = min((v, k) for k,v in shift_to.items())
+    print(id, origin)
     print(coords)
+    #translation = (origin[0]-coords[0], origin[1]-coords[1])
+    translation = origin
+    print('Translate', translation)
+    row, col = translation
+    landmarks = {k: None for k in shift_to.keys()}
+    for x in range(len(grid[0])):
+        for y in range(len(grid)):
+            id =grid[y][x].value
+            if id in landmarks:
+                landmarks[id] = (x, y)
+
+    print(f'landmarks: {landmarks}')
+    for id, coord in landmarks.items():
+        print(f"\t{id}: {coord} -> {coord[0]+translation[0]},{coord[1]+translation[1]} vs {shift_to[id]}")
+
+    for x in range(len(grid[0])):
+        for y in range(len(grid)):
+            if grid[y][x].value == id:
+                print('honk', x+translation[0], y+translation[1])
     result = None
     if attempt:
         submit(result, part="b", day=DAY, year=YEAR, reopen=False)

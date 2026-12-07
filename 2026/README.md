@@ -513,6 +513,31 @@ right now:
 
 Let's get just oriented first. Where are we even?
 
+I think the first thing we need to do is move to the "lowest left" IoW, 0,0 is
+at the bottom left. So whichever number/id has the smallest x/y, we need to
+figure out where that needs to move to.
+
+Technically we should figure out if we need to flip/rotate first, but it will
+be easier to find that out when we're in the correct place.
+
+### 2026-12-07 16:55:47
+
+I *think* I might be able to just math this out (without looking up the
+formula).
+
+Translation (moving the grid around) is just taking x,y and adding an
+offset/vector.
+
+A flip is just multiplying x/y (either or both) by -1, basically? I think
+there's some other maths involved there. But I should be able to detect that by
+using the `shift_to` points.
+
+### 2026-12-07 17:10:12
+
+Ahhh. I see; I wasn't trying to grab the full offset, just for some random
+element. We actually know what the origin element is (`grid[0][0]`, sort of).
+And its coordinate is `(0,0)`, duh. So the origin `shift_to` *is* the offset.
+
 [day_01.py]: day_01.py
 [day_02.py]: day_02.py
 [day_03.py]: day_03.py
