@@ -45,6 +45,27 @@ def check_things(data):
         sum(1 for c in all_connections if len(all_connections[c]) == 2),
     )
 
+def display_grid(grid):
+    for row in grid[::-1]:
+        print('\t'.join(r.value for r in row))
+
+def flip_grid(grid):
+    new_grid = []
+    for y, row in enumerate(grid):
+        new_row = [None]*len(grid[0])
+        new_grid.append(new_row)
+        for x, col in enumerate(row):
+            # flip it!
+            new_grid[y][x] = grid[x][y]
+    return new_grid
+
+
+def mirror_grid(grid):
+    new_grid = []
+    for y, row in enumerate(grid):
+        new_grid.append(row[::-1])
+    return new_grid
+
 
 class Light:
     values = {}
@@ -250,20 +271,28 @@ def part_two(data, attempt=False, coords_for='7', shift_to={'1': (42,30), '2': (
     Light.lights_from_data(data)
     grid = Light.grid_from_corner(corners[0])
     print('my grid')
-    for row in grid[::-1]:
-        print('\t'.join(r.value for r in row))
+    display_grid(grid)
+
+
+    grid = flip_grid(grid)
+    print('my flippin grid')
+    display_grid(grid)
+
+    grid = mirror_grid(grid)
+    print('my mirrored drig')
+    display_grid(grid)
+
+    origin, id = min((v, k) for k,v in shift_to.items())
 
     for x in range(len(grid[0])):
         for y in range(len(grid)):
-            if grid[y][x].value == coords_for:
+            if grid[y][x].value == id:
                 coords = (x,y)
                 break
 
-    origin, id = min((v, k) for k,v in shift_to.items())
     print(id, origin)
     print(coords)
-    #translation = (origin[0]-coords[0], origin[1]-coords[1])
-    translation = origin
+    translation = (origin[0]-coords[0], origin[1]-coords[1])
     print('Translate', translation)
     row, col = translation
     landmarks = {k: None for k in shift_to.keys()}
@@ -272,6 +301,17 @@ def part_two(data, attempt=False, coords_for='7', shift_to={'1': (42,30), '2': (
             id =grid[y][x].value
             if id in landmarks:
                 landmarks[id] = (x, y)
+
+    new_grid = []
+    for y, row in enumerate(grid):
+        new_row = [None]*len(grid[0])
+        new_grid.append(new_row)
+        for x, col in enumerate(row):
+            # flip it!
+            new_grid[y][x] = grid[x][y]
+
+    print('new grid')
+    display_grid(new_grid)
 
     print(f'landmarks: {landmarks}')
     for id, coord in landmarks.items():

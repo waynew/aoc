@@ -538,6 +538,61 @@ Ahhh. I see; I wasn't trying to grab the full offset, just for some random
 element. We actually know what the origin element is (`grid[0][0]`, sort of).
 And its coordinate is `(0,0)`, duh. So the origin `shift_to` *is* the offset.
 
+### 2026-12-07 17:22:21
+
+Yep! Currently the translation puts our origin correctly, but we may need to
+mirror or flip. Let's think about this for a minute:
+
+**one**
+
+        C
+        
+    A   B
+
+**two**
+
+    C   B
+        
+    A   
+
+**three**
+
+    B   C
+        
+    A   
+
+**four**
+
+        B
+        
+    A   C
+
+I think these are the types of changes we can have. Obviously the origin, A,
+has to be the origin. Though thinking about it, the origin ID doesn't *have* to be
+at `(0,0)`, though it is for this basic example. I did have that right, I was
+just looking at the wrong thing, I think.
+
+So let's math this... let's use `(1,1)` as the origin, so we can have some
+proper offset:
+
+
+     2        C
+
+     1    A   B
+
+     0
+       0  1   2
+
+Let's say we have the correct orientation as:
+
+    A: (2,2)
+    B: (2,3)
+    C: (3,2)
+
+I think that means swap row/col to mirror about XY? But how do we know if we
+need to flip?
+
+
 [day_01.py]: day_01.py
 [day_02.py]: day_02.py
 [day_03.py]: day_03.py
