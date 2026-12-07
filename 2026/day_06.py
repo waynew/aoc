@@ -1,5 +1,5 @@
 # /// script
-# dependencies = ['advent-of-code-data']
+# dependencies = ['advent-of-code-data', 'pudb']
 # ///
 import io
 import logging
@@ -8,13 +8,15 @@ import copy
 from collections import Counter, defaultdict, namedtuple
 from itertools import *
 
+import aocd
 from aocd import get_puzzle, submit
-
-logging.basicConfig(level=logging.DEBUG, filename="/tmp/aoc.log")
-log = logging.getLogger("dayXX")
 
 DAY = 6
 YEAR = 2026
+
+logging.basicConfig(level=logging.DEBUG, filename="/tmp/aoc.log")
+log = logging.getLogger(f"day{str(DAY).zfill(2)}")
+
 Corners = namedtuple("Corner", "top_left,top_right,bottom_left,bottom_right")
 
 puzzle = get_puzzle(year=YEAR, day=DAY)
@@ -44,6 +46,163 @@ def check_things(data):
     )
 
 
+class Light:
+    values = {}
+    def __init__(self, value, links=None):
+        self.links = links or []
+        self.value = value
+
+    @classmethod
+    def get(cls, value):
+        if value in Light.values:
+            light = Light.values[value]
+        else:
+            light = Light(value=value)
+            Light.values[value] = light
+        return light
+
+    @classmethod
+    def lights_from_data(cls, data):
+        for line in io.StringIO(data):
+            node, _, connections = line.strip().partition("-")
+            node = Light.get(node)
+            connections = connections.split(",")
+            for connection in connections:
+                conn = Light.get(connection)
+                node.link(conn)
+
+    @classmethod
+    def get_corners(cls):
+        the_corners = []
+        for light in cls.values.values():
+            if light.is_corner:
+                the_corners.append(light)
+
+        the_corners.sort(key=lambda light: int(light.value))
+        return the_corners
+
+    @classmethod
+    def clear(cls):
+        cls.values.clear()
+
+    @classmethod
+    def grid_from_corner(cls, corner):
+        top_edge = corner.edges[0]
+        row = top_edge
+        rows = [row]
+        corners_left = {l.value for l in cls.get_corners()}
+        top_corners = [l for l in top_edge if l.is_corner]
+        bottom_corners = [l for l in cls.get_corners() if l not in top_corners]
+
+        log.debug(f"Top corners {top_corners}")
+        log.debug(f"Bottom corners {bottom_corners}")
+        log.debug(f"Un-gridded corners {corners_left}")
+
+        while corners_left:
+            row = []
+            rows.append(row)
+            for i, l in enumerate(rows[-2]):
+                if l.is_corner:
+                    corners_left.remove(l.value)
+                lights_already_in_grid = set()
+                light_above = rows[-2][i]
+                lights_already_in_grid.add(light_above.value)
+
+                if i < len(rows[-2])-1:
+                    light_above_right = rows[-2][i+1]
+
+                    lights_already_in_grid.add(light_above_right.value)
+
+                if i > 0:
+                    light_above_left = rows[-2][i-1]
+
+                    lights_already_in_grid.add(light_above_left.value)
+
+                if len(rows) > 2:
+                    light_above_row_above = rows[-3][i]
+
+                    lights_already_in_grid.add(light_above_row_above.value)
+                
+                light = [light for light in rows[-2][i].links if light.value not in lights_already_in_grid]
+                assert len(light) <= 1, f"Too many lights above {light}, already={lights_already_in_grid}"
+                row.extend(light)
+
+        return rows[:-1]
+
+    @classmethod
+    def find_middle(cls):
+        grid = cls.grid_from_corner(cls.get_corners()[0])
+        middle = grid[len(grid)//2][len(grid[0])//2]
+        return middle
+                         
+    def __repr__(self):
+        return f"Light(value={self.value!r})"
+
+    def link(self, other):
+        if other not in self.links:
+            self.links.append(other)
+        if not self in other.links:
+            other.link(self)
+
+    @property
+    def edges(self):
+        '''
+        Return the edges radiating out from this light. If light is not
+        an edge or corner piece, return an empty list.
+        '''
+        edges = []
+        if not (self.is_corner or self.is_side):
+            log.debug(f"{self} is not a corner")
+            return edges
+        else:
+            edge_a = [self]
+            edge_b = [self]
+            edges.append(edge_a)
+            edges.append(edge_b)
+            start_a, start_b = self.connected_edges
+            edge_a.append(start_a)
+            edge_b.append(start_b)
+            for sides in (edge_a, edge_b):
+                edge = sides[1]
+                log.debug(f'Gettinng edges from {self.value}')
+                here = edge
+                next = here.other_side(self)
+                log.debug(f'Here {self.value} - next {edge.value} - other side {next}')
+                # here = 5
+                # next = 7
+                # next.other_side(5) = 8
+                while not here.is_corner:
+                    here, next = next, next.other_side(here)
+                    sides.append(here)
+
+        return edges
+            
+    @property
+    def is_corner(self):
+        return len(self.links) == 2
+
+    @property
+    def is_side(self):
+        return len(self.links) == 3
+
+    @property
+    def connected_edges(self):
+        '''
+        edges including corners.
+        '''
+        links = []
+        for link in self.links:
+            if link.is_corner or link.is_side:
+                links.append(link)
+        return links
+
+    def other_side(self, light):
+        edges = {l.value: l for l in self.connected_edges}
+        log.debug(f'At {self} looing for not {light} in {edges}')
+        edges.pop(light.value)
+        log.debug(f'other side should be len 1 {edges}')
+        return list(edges.values())[0]
+
 
 def find_corners(graph):
     corners = []
@@ -65,50 +224,40 @@ def is_side(graph, item):
     return len(graph[item]) == 3
 
 
-def graph_to_map(graph):
-    corners = find_corners(graph)
-    graph = {k: list(v) for k,v in graph.items()}
-    seen = set()
-    here = random.choice(corners)
-    here = '4'
-    rows = []
-    row = []
-
-    prev = None
-    row_i = 0
-    for pass_ in (0, 1):
-        seen.add(here)
-        row.append(here)
-        next_light = graph[here][0]
-
-
-        if is_corner(next_light):
-            rows.append(row)
-            print('le rows', rows)
-            row = []
-
-        print(rows)
-
-
 def data_to_graph(data):
-    graph = defaultdict(set)
+    graph = []
     for line in io.StringIO(data):
         node, _, connections = line.strip().partition("-")
+        node = Light.get(node)
         connections = connections.split(",")
-        graph[node].update(connections)
-        for conn in connections:
-            graph[conn].add(node)
-    return graph
+        for connection in connections:
+            conn = Light.get(connection)
+            node.link(conn)
+    return Light.values
 
 
 def part_one(data, attempt=False):
-    result = None
+    Light.clear()
+    Light.lights_from_data(data)
+    result = int(Light.find_middle().value)
     if attempt:
         submit(result, part="a", day=DAY, year=YEAR, reopen=False)
     return result
 
 
-def part_two(data, attempt=False):
+def part_two(data, attempt=False, coords_for='7', shift_to={'1': (42,30), '2': (29,59), '3': (56,35)}):
+    Light.clear()
+    Light.lights_from_data(data)
+    grid = Light.grid_from_corner(corners[0])
+    print('my grid')
+    for row in grid[::-1]:
+        print('\t'.join(r.value for r in row))
+    for x in range(len(grid[0])):
+        for y in range(len(grid)):
+            if grid[y][x].value == coords_for:
+                coords = (x,y)
+                break
+    print(coords)
     result = None
     if attempt:
         submit(result, part="b", day=DAY, year=YEAR, reopen=False)
@@ -125,19 +274,41 @@ example = """
 8-3
 """.strip()
 
-graph = data_to_graph(example)
-map_ = graph_to_map(graph)
-print(map_)
-#corners = find_corners(graph)
-print(graph)
+Light.lights_from_data(puzzle.input_data)
+corners = Light.get_corners()
+print(Light.get_corners())
+for row in Light.grid_from_corner(corners[0]):
+    print(row)
+Light.clear()
 
-exit()
+print('='*50)
+
+Light.lights_from_data(example)
+corners = Light.get_corners()
+print(corners)
+print(corners[0].edges)
+print('Grid:')
+grid = Light.grid_from_corner(corners[0])
+for row in grid:
+    print(row)
+
+middle = grid[len(grid)//2][len(grid[0])//2]
+print('mid', middle)
+
+#graph = data_to_graph(example)
+#map_ = graph_to_map(graph)
+#print(map_)
+#corners = find_corners(graph)
+#print(graph)
+
 example = puzzle.examples[0]
 
-check_things(puzzle.input_data)
+#check_things(puzzle.input_data)
 
-assert part_one(example.input_data) == int(example.answer_a)
-part_one(puzzle.input_data, attempt=True)
+if not puzzle.answered_a:
+    assert part_one(example.input_data) == int(example.answer_a)
+    part_one(puzzle.input_data, attempt=True)
 
-assert part_two(example.input_data) == int(example.answer_b)
-part_two(puzzle.input_data, attempt=True)
+if not puzzle.answered_b:
+    assert part_two(str(example.input_data),shift_to={'1': (11,20), '2': (10,22), '3': (12,20)}) == example.answer_b
+    part_two(puzzle.input_data, attempt=True)

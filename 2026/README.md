@@ -498,6 +498,21 @@ And 7 only has 8
 
 We build up the rest of the map like this.
 
+### 2026-12-07 10:58:21
+
+Programming while watching a TV show doesn't work very well.
+
+### 2026-12-07 11:20:10
+
+Okay, so I need to get part 2 sorted, theres a few problems that I can see
+right now:
+
+1. Translation
+2. Orientation
+3. Transformation/flipping
+
+Let's get just oriented first. Where are we even?
+
 [day_01.py]: day_01.py
 [day_02.py]: day_02.py
 [day_03.py]: day_03.py
