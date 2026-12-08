@@ -601,6 +601,20 @@ done!
 
 [day_07.py]
 
+### 2026-12-08 01:12:13
+
+yeeeh. This is gonna be some fun. We've got a lot of work to do here; part A
+was pretty easy but it looks like we're gonna need to do a class-based
+approach to easily dig through this data.
+
+We went from a pretty staightforward link to a new approach where X isn't one
+of the `A->D`. I wondered about the `H` in the example data.
+
+## Day 8
+
+I guess I can start this before I finish with Day 7. So I'm gonna.
+
+[day_08.py]
 
 [day_01.py]: day_01.py
 [day_02.py]: day_02.py
@@ -609,6 +623,8 @@ done!
 [day_05.py]: day_05.py
 [day_06.py]: day_06.py
 [day_07.py]: day_07.py
+[day_08.py]: day_08.py
+[day_09.py]: day_09.py
 [day_010.py]: day_010.py
 [day_011.py]: day_011.py
 [day_012.py]: day_012.py
