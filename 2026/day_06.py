@@ -1,10 +1,10 @@
 # /// script
 # dependencies = ['advent-of-code-data', 'pudb']
 # ///
+import copy
 import io
 import logging
 import random
-import copy
 from collections import Counter, defaultdict, namedtuple
 from itertools import *
 
@@ -45,15 +45,17 @@ def check_things(data):
         sum(1 for c in all_connections if len(all_connections[c]) == 2),
     )
 
+
 def display_grid(grid):
     return
     for row in grid[::-1]:
-        print('\t'.join(r.value for r in row))
+        print("\t".join(r.value for r in row))
+
 
 def flip_grid(grid):
     new_grid = []
     for y, row in enumerate(grid):
-        new_row = [None]*len(grid[0])
+        new_row = [None] * len(grid[0])
         new_grid.append(new_row)
         for x, col in enumerate(row):
             # flip it!
@@ -67,6 +69,7 @@ def mirror_grid(grid):
         new_grid.append(row[::-1])
     return new_grid
 
+
 def rotate_grid(grid):
     new_grid = list(zip(*grid[::-1]))
     return new_grid
@@ -74,6 +77,7 @@ def rotate_grid(grid):
 
 class Light:
     values = {}
+
     def __init__(self, value, links=None):
         self.links = links or []
         self.value = value
@@ -134,13 +138,13 @@ class Light:
                 light_above = rows[-2][i]
                 lights_already_in_grid.add(light_above.value)
 
-                if i < len(rows[-2])-1:
-                    light_above_right = rows[-2][i+1]
+                if i < len(rows[-2]) - 1:
+                    light_above_right = rows[-2][i + 1]
 
                     lights_already_in_grid.add(light_above_right.value)
 
                 if i > 0:
-                    light_above_left = rows[-2][i-1]
+                    light_above_left = rows[-2][i - 1]
 
                     lights_already_in_grid.add(light_above_left.value)
 
@@ -148,9 +152,15 @@ class Light:
                     light_above_row_above = rows[-3][i]
 
                     lights_already_in_grid.add(light_above_row_above.value)
-                
-                light = [light for light in rows[-2][i].links if light.value not in lights_already_in_grid]
-                assert len(light) <= 1, f"Too many lights above {light}, already={lights_already_in_grid}"
+
+                light = [
+                    light
+                    for light in rows[-2][i].links
+                    if light.value not in lights_already_in_grid
+                ]
+                assert len(light) <= 1, (
+                    f"Too many lights above {light}, already={lights_already_in_grid}"
+                )
                 row.extend(light)
 
         return rows[:-1]
@@ -158,9 +168,9 @@ class Light:
     @classmethod
     def find_middle(cls):
         grid = cls.grid_from_corner(cls.get_corners()[0])
-        middle = grid[len(grid)//2][len(grid[0])//2]
+        middle = grid[len(grid) // 2][len(grid[0]) // 2]
         return middle
-                         
+
     def __repr__(self):
         return f"Light(value={self.value!r})"
 
@@ -172,10 +182,10 @@ class Light:
 
     @property
     def edges(self):
-        '''
+        """
         Return the edges radiating out from this light. If light is not
         an edge or corner piece, return an empty list.
-        '''
+        """
         edges = []
         if not (self.is_corner or self.is_side):
             log.debug(f"{self} is not a corner")
@@ -190,10 +200,10 @@ class Light:
             edge_b.append(start_b)
             for sides in (edge_a, edge_b):
                 edge = sides[1]
-                log.debug(f'Gettinng edges from {self.value}')
+                log.debug(f"Gettinng edges from {self.value}")
                 here = edge
                 next = here.other_side(self)
-                log.debug(f'Here {self.value} - next {edge.value} - other side {next}')
+                log.debug(f"Here {self.value} - next {edge.value} - other side {next}")
                 # here = 5
                 # next = 7
                 # next.other_side(5) = 8
@@ -202,7 +212,7 @@ class Light:
                     sides.append(here)
 
         return edges
-            
+
     @property
     def is_corner(self):
         return len(self.links) == 2
@@ -213,9 +223,9 @@ class Light:
 
     @property
     def connected_edges(self):
-        '''
+        """
         edges including corners.
-        '''
+        """
         links = []
         for link in self.links:
             if link.is_corner or link.is_side:
@@ -224,9 +234,9 @@ class Light:
 
     def other_side(self, light):
         edges = {l.value: l for l in self.connected_edges}
-        log.debug(f'At {self} looing for not {light} in {edges}')
+        log.debug(f"At {self} looing for not {light} in {edges}")
         edges.pop(light.value)
-        log.debug(f'other side should be len 1 {edges}')
+        log.debug(f"other side should be len 1 {edges}")
         return list(edges.values())[0]
 
 
@@ -245,6 +255,7 @@ def find_corners(graph):
 
 def is_corner(graph, item):
     return len(graph[item]) == 2
+
 
 def is_side(graph, item):
     return len(graph[item]) == 3
@@ -267,40 +278,50 @@ def find_in(grid, value):
     for x in range(len(grid[0])):
         for y in range(len(grid)):
             if grid[y][x].value == value:
-                return (x,y)
+                return (x, y)
 
     return None
 
+
 def landmark(grid, shift_to, where_is):
-    origin, id = min((v, k) for k,v in shift_to.items())
+    origin, id = min((v, k) for k, v in shift_to.items())
     log.debug(f"Origin should be {id} - {origin}")
 
     target = find_in(grid, value=where_is)
     for x in range(len(grid[0])):
         for y in range(len(grid)):
             if grid[y][x].value == id:
-                coords = (x,y)
+                coords = (x, y)
                 break
 
     landmarks = {k: None for k in shift_to.keys()}
     for x in range(len(grid[0])):
         for y in range(len(grid)):
-            id =grid[y][x].value
+            id = grid[y][x].value
             if id in landmarks:
                 landmarks[id] = (x, y)
 
-    translation = (origin[0]-coords[0], origin[1]-coords[1])
+    translation = (origin[0] - coords[0], origin[1] - coords[1])
     translated = {}
-    print(f'landmarks: {landmarks}')
+    print(f"landmarks: {landmarks}")
     for id, coord in landmarks.items():
         tgt = shift_to[id]
-        actual = (coord[0]+translation[0], coord[1]+translation[1])
+        actual = (coord[0] + translation[0], coord[1] + translation[1])
         translated[id] = actual
-        print(f"\t{id}: {coord} -> {"✓" if actual == tgt else "✗"} act {actual} vs goal {tgt}")
+        print(
+            f"\t{id}: {coord} -> {'✓' if actual == tgt else '✗'} act {actual} vs goal {tgt}"
+        )
 
-    print(f'\t{where_is}: {target} -> {target[0]+translation[0]}, {target[1]+translation[1]}')
+    print(
+        f"\t{where_is}: {target} -> {target[0] + translation[0]}, {target[1] + translation[1]}"
+    )
 
-    return landmarks, translated, (target[0]+translation[0],target[1]+translation[1])
+    return (
+        landmarks,
+        translated,
+        (target[0] + translation[0], target[1] + translation[1]),
+    )
+
 
 def part_one(data, attempt=False):
     Light.clear()
@@ -311,7 +332,12 @@ def part_one(data, attempt=False):
     return result
 
 
-def part_two(data, attempt=False, coords_for='7', shift_to={'1': (42,30), '2': (29,59), '3': (56,35)}):
+def part_two(
+    data,
+    attempt=False,
+    coords_for="7",
+    shift_to={"1": (47, 30), "2": (29, 59), "3": (56, 35)},
+):
     Light.clear()
     Light.lights_from_data(data)
     corners = Light.get_corners()
@@ -320,83 +346,22 @@ def part_two(data, attempt=False, coords_for='7', shift_to={'1': (42,30), '2': (
     result = None
     ops = [
         mirror_grid,
-
         mirror_grid,
         flip_grid,
-
         flip_grid,
         mirror_grid,
-
         rotate_grid,
         flip_grid,
-        mirror_grid
-
+        mirror_grid,
     ]
     for op in ops:
         grid = op(grid)
         lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
         if coords == shift_to:
-            result = ','.join(str(s) for s in target)
+            result = ",".join(str(s) for s in target)
             break
     else:
         print("nope")
-
-
-    print('my grid')
-    display_grid(grid)
-
-    grid = flip_grid(grid)
-    print('my flippin grid')
-    display_grid(grid)
-    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
-    if coords == shift_to:
-        result = ','.join(str(s) for s in target)
-
-    grid = mirror_grid(grid)
-    print('my mirrored drig')
-    display_grid(grid)
-    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
-    if coords == shift_to:
-        result = ','.join(str(s) for s in target)
-
-    grid = flip_grid(grid)
-    print('my flipped mirrored drig')
-    display_grid(grid)
-    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
-    print(coords, shift_to)
-    if coords == shift_to:
-        result = ','.join(str(s) for s in target)
-
-    grid = mirror_grid(grid)
-    print('my mirrored drig')
-    display_grid(grid)
-    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
-    if coords == shift_to:
-        result = ','.join(str(s) for s in target)
-
-    grid = flip_grid(grid)
-    print('my flipped mirrored drig')
-    display_grid(grid)
-    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
-    print(coords, shift_to)
-    if coords == shift_to:
-        result = ','.join(str(s) for s in target)
-
-    grid = flip_grid(grid)
-    print('my flipped mirrored drig')
-    display_grid(grid)
-    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
-    print(coords, shift_to)
-    if coords == shift_to:
-        result = ','.join(str(s) for s in target)
-
-    grid = rotate_grid(grid)
-    print("Next!")
-    display_grid(grid)
-    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
-    print(coords, shift_to)
-    if coords == shift_to:
-        result = ','.join(str(s) for s in target)
 
     print(f"Result: {result}")
     if attempt:
@@ -421,36 +386,42 @@ for row in Light.grid_from_corner(corners[0]):
     print(row)
 Light.clear()
 
-print('='*50)
+print("=" * 50)
 
 Light.lights_from_data(example)
 corners = Light.get_corners()
 print(corners)
 print(corners[0].edges)
-print('Grid:')
+print("Grid:")
 grid = Light.grid_from_corner(corners[0])
 for row in grid:
     print(row)
 
-middle = grid[len(grid)//2][len(grid[0])//2]
-print('mid', middle)
+middle = grid[len(grid) // 2][len(grid[0]) // 2]
+print("mid", middle)
 
-#graph = data_to_graph(example)
-#map_ = graph_to_map(graph)
-#print(map_)
-#corners = find_corners(graph)
-#print(graph)
+# graph = data_to_graph(example)
+# map_ = graph_to_map(graph)
+# print(map_)
+# corners = find_corners(graph)
+# print(graph)
 
 example = puzzle.examples[0]
 
-#check_things(puzzle.input_data)
+# check_things(puzzle.input_data)
 
 if not puzzle.answered_a:
     assert part_one(example.input_data) == int(example.answer_a)
     part_one(puzzle.input_data, attempt=True)
 
 if not puzzle.answered_b:
-    assert part_two(str(example.input_data),shift_to={'1': (11,20), '2': (10,22), '3': (12,20)}) == "12,22", f"{example.answer_b}"
+    assert (
+        part_two(
+            str(example.input_data),
+            shift_to={"1": (11, 20), "2": (10, 22), "3": (12, 20)},
+        )
+        == "12,22"
+    ), f"{example.answer_b}"
     print()
     print()
-    part_two(puzzle.input_data, coords_for='2026', attempt=True)
+    part_two(puzzle.input_data, coords_for="2026", attempt=True)

@@ -590,7 +590,16 @@ Let's say we have the correct orientation as:
     C: (3,2)
 
 I think that means swap row/col to mirror about XY? But how do we know if we
-need to flip?
+need to flip? I think 
+
+### 2026-12-07 23:28:15
+
+Derrrrrrrpppp. Somehow I got a typo in there and then back in there. Oh well,
+done!
+
+## Day 7
+
+[day_07.py]
 
 
 [day_01.py]: day_01.py
