@@ -16,18 +16,19 @@ log = logging.getLogger(f"day{DAY:02}")
 
 puzzle = get_puzzle(year=YEAR, day=DAY)
 
+
 def make_pw_string(seed, start, length):
-    length_needed = start+length
+    length_needed = start + length
     pw_string = list(seed)
     step = 1
     while len(pw_string) <= length_needed:
-        to_append = pw_string[step-1:(step)*2-1]
-        #log.debug(f'Appending {to_append}')
+        to_append = pw_string[step - 1 : (step) * 2 - 1]
+        # log.debug(f'Appending {to_append}')
         pw_string.extend(to_append[::-1])
-        #log.debug(''.join(pw_string))
+        # log.debug(''.join(pw_string))
         step += 1
 
-    return ''.join(pw_string[start-1:start-1+length])
+    return "".join(pw_string[start - 1 : start - 1 + length])
 
 
 def part_one(data, attempt=False):
@@ -36,7 +37,7 @@ def part_one(data, attempt=False):
     password_start = int(data[1].split()[-1])
     password_length = int(data[2].split()[-1])
     pw_string = make_pw_string(seed=seed, start=password_start, length=password_length)
-    log.debug(f'pw_string {pw_string}')
+    log.debug(f"pw_string {pw_string}")
 
     result = pw_string
     if attempt:
@@ -49,8 +50,10 @@ def part_two(data, attempt=False):
     seed = data[0].split()[-1]
     password_start = int(data[1].split()[-1])
     password_length = int(data[2].split()[-1])
-    pw_string = make_pw_string(seed=seed, start=password_start+100000000000000, length=password_length)
-    log.debug(f'pw_string {pw_string}')
+    pw_string = make_pw_string(
+        seed=seed, start=password_start + 100000000000000, length=password_length
+    )
+    log.debug(f"pw_string {pw_string}")
 
     result = pw_string
     if attempt:
