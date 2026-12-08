@@ -726,6 +726,13 @@ are the ones, which I'm guessing might be a *different* between...
 
 Yup. So it looks like between needs to be a list, instead.
 
+### 2026-12-08 11:42:51
+
+I thought I was close but something is very wrong here. I'm going to give it a
+break and come back to it. I could probably do it the other way - look at the
+positions that I know and then build out anything that I don't know, until I've
+found the target.
+
 ## Day 8
 
 I guess I can start this before I finish with Day 7. So I'm gonna.
