@@ -80,21 +80,26 @@ class Mark:
         prev_count = -1
         decreasing = True
         pass_num = 0
+        known = set()
         while decreasing:
             pass_num += 1
             missing = set()
             for mark in cls.all.values():
                 if mark.how == 'known':
                     mark.coords
+                    known.add(mark.name)
                 elif mark.how == 'from' and mark.relations['other'].where is not None:
                     mark.coords
+                    known.add(mark.name)
                 elif mark.how == 'between':
                     if mark.relations['left'].where is not None and mark.relations['right'].where is not None:
                         mark.coords
+                        known.add(mark.name)
                     else:
                         missing.add(mark.name)
                 elif mark.how == 'surrounding':
                     if mark.relations['next'].where is not None and mark.relations['far'].where is not None:
+                        known.add(mark.name)
                         mark.coords
                     else:
                         missing.add(mark.name)
@@ -106,9 +111,14 @@ class Mark:
         with open('/tmp/missing.txt', 'w') as f:
             f.write('\n'.join(missing))
 
+        with open('/tmp/known.txt', 'w') as f:
+            f.write('\n'.join(known))
+
 
     @property
     def coords(self):
+        if self.name == "VVBFFM":
+            print(self.relations['left'].name, self.relations['right'].name)
         if self.name in Mark._finding_coords:
             return self.where
 
@@ -228,7 +238,7 @@ def part_two(data, attempt=False, target="X"):
     Mark.fill_out_coords()
 
     mark = Mark.all[target]
-    print(repr(mark))
+    print(mark.coords)
     result = ",".join(str(s) for s in mark.coords)
 
 
@@ -248,6 +258,9 @@ if not puzzle.answered_b:
     #print(example.input_data)
     #pt = part_two(example.input_data, target="SHOVEL")
     #assert pt == example.answer_a, f"{pt} - {example.answer_a}"
-    pt = part_two(puzzle.input_data, target="DHHP")
+    #VVBFFM - QFNRM:FR
+    pt = part_two(puzzle.input_data, target="FR")
+    pt = part_two(puzzle.input_data, target="QFNRM")
+    pt = part_two(puzzle.input_data, target="VVBFFM")
     print(pt)
     part_two(puzzle.input_data, attempt=True)

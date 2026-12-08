@@ -692,6 +692,40 @@ shows some recursive links:
 There doesn't seem to be a way with the way I'm storing my data to nail that
 down.
 
+### 2026-12-08 11:01:16
+
+Well, I tried to just iterate over data but it looks like the puzzle input has
+a different format/expectation.
+
+Hm. I know what I'm missing; let's check the missng list data to see if there
+are any elements I *do* know about.
+
+### 2026-12-08 11:07:55
+
+OK so it looks like I might be missing something as `VVBFFM` reports that we know
+both sides! So that should have been computed. Let's find out.
+
+### 2026-12-08 11:11:25
+
+Okay we *definitely know that there is something going on with this. I'm
+probably just not correctly updating things because instructions does tell me
+that
+
+    VVBFFM is between FR and QFNRM
+
+And I know the coords for both `FR` and `QFNRM`.
+
+I'm probably just putting `VVBFFM` in with the wrong relationship.
+
+### 2026-12-08 11:15:02
+
+Yeeeep. That's definitely what's happening here. Telling me that CFW HMRHK
+are the ones, which I'm guessing might be a *different* between... 
+
+    VVBFFM is between CFW and HMRHK
+
+Yup. So it looks like between needs to be a list, instead.
+
 ## Day 8
 
 I guess I can start this before I finish with Day 7. So I'm gonna.
