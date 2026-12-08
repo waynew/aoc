@@ -5,12 +5,12 @@
 
 ## Day 1
 
-[day_01.py]
+[`day_01.py`]
 As usual, Day 1 is pretty easy. Python's Counter makes this a trivial problem.
 
 ## Day 2
 
-[day_02.py]
+[`day_02.py`]
 
 This wasn't really awful, except that I was *very* tired. If you've ever coded
 on too-little sleep then you know. Part 1 was pretty trivial again. Previous
@@ -22,7 +22,7 @@ The biggest thing that tripped me up was not realizing I needed to
 
 ## Day 3
 
-[day_03.py]
+[d`ay_03.py`]
 
 All in all, not *too* bad. In prior years I may have just given up at this
 point because the effort wasn't really proportionate to the reward of just
@@ -41,7 +41,7 @@ problem process. :shrug:
 
 ## Day 4
 
-[day_04.py]
+[`day_04.py`]
 
 This one may be a bit more of a livestream thought process. I'm coming into
 this slightly more prepared; one of my SaltStack friends said it was a bit
@@ -317,7 +317,7 @@ need to.
 
 ## Day 5
 
-[day_05.py]
+[`day_05.py`]
 
 Okay, so we want to know all the numbers we can reach with 3 button presses?
 That sounds like a tree. Do we want a tree?
@@ -359,7 +359,7 @@ Ah, sweet. Had a slight goof where I was doing `to_add` instead of
 
 ## Day 6
 
-[day_06.py]
+[`day_06.py`]
 
 This one looks interesting. Unless I'm mistaken, there will be a bit of trick
 to it, but maybe not.
@@ -599,7 +599,7 @@ done!
 
 ## Day 7
 
-[day_07.py]
+[`day_07.py`]
 
 ### 2026-12-08 01:12:13
 
@@ -614,17 +614,32 @@ of the `A->D`. I wondered about the `H` in the example data.
 
 I guess I can start this before I finish with Day 7. So I'm gonna.
 
-[day_08.py]
+[`day_08.py`]
 
-[day_01.py]: day_01.py
-[day_02.py]: day_02.py
-[day_03.py]: day_03.py
-[day_04.py]: day_04.py
-[day_05.py]: day_05.py
-[day_06.py]: day_06.py
-[day_07.py]: day_07.py
-[day_08.py]: day_08.py
-[day_09.py]: day_09.py
-[day_010.py]: day_010.py
-[day_011.py]: day_011.py
-[day_012.py]: day_012.py
+### 2026-12-08 01:42:26
+
+Yep... part one was trivial. Part 2 is not so good, heeeh.
+
+I think I"m goint to need a tree *here*, but I'm not entirely sure. I do know
+
+    >>> import math
+    >>> math.log(100000000000000)
+    32.23619130191664
+
+That's suggesting that might work. I also know that I only need 8 for my test,
+16 for my length. In theory I might be able to do some kind of cycle? Not
+certain.
+
+
+[`day_01.py`]: day_01.py
+[`day_02.py`]: day_02.py
+[`day_03.py`]: day_03.py
+[`day_04.py`]: day_04.py
+[`day_05.py`]: day_05.py
+[`day_06.py`]: day_06.py
+[`day_07.py`]: day_07.py
+[`day_08.py`]: day_08.py
+[`day_09.py`]: day_09.py
+[`day_10.py`]: day_010.py
+[`day_11.py`]: day_011.py
+[`day_12.py`]: day_012.py
