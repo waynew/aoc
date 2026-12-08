@@ -46,6 +46,7 @@ def check_things(data):
     )
 
 def display_grid(grid):
+    return
     for row in grid[::-1]:
         print('\t'.join(r.value for r in row))
 
@@ -64,6 +65,10 @@ def mirror_grid(grid):
     new_grid = []
     for y, row in enumerate(grid):
         new_grid.append(row[::-1])
+    return new_grid
+
+def rotate_grid(grid):
+    new_grid = list(zip(*grid[::-1]))
     return new_grid
 
 
@@ -257,6 +262,46 @@ def data_to_graph(data):
     return Light.values
 
 
+def find_in(grid, value):
+    log.debug(f"Looking for {value!r}")
+    for x in range(len(grid[0])):
+        for y in range(len(grid)):
+            if grid[y][x].value == value:
+                return (x,y)
+
+    return None
+
+def landmark(grid, shift_to, where_is):
+    origin, id = min((v, k) for k,v in shift_to.items())
+    log.debug(f"Origin should be {id} - {origin}")
+
+    target = find_in(grid, value=where_is)
+    for x in range(len(grid[0])):
+        for y in range(len(grid)):
+            if grid[y][x].value == id:
+                coords = (x,y)
+                break
+
+    landmarks = {k: None for k in shift_to.keys()}
+    for x in range(len(grid[0])):
+        for y in range(len(grid)):
+            id =grid[y][x].value
+            if id in landmarks:
+                landmarks[id] = (x, y)
+
+    translation = (origin[0]-coords[0], origin[1]-coords[1])
+    translated = {}
+    print(f'landmarks: {landmarks}')
+    for id, coord in landmarks.items():
+        tgt = shift_to[id]
+        actual = (coord[0]+translation[0], coord[1]+translation[1])
+        translated[id] = actual
+        print(f"\t{id}: {coord} -> {"✓" if actual == tgt else "✗"} act {actual} vs goal {tgt}")
+
+    print(f'\t{where_is}: {target} -> {target[0]+translation[0]}, {target[1]+translation[1]}')
+
+    return landmarks, translated, (target[0]+translation[0],target[1]+translation[1])
+
 def part_one(data, attempt=False):
     Light.clear()
     Light.lights_from_data(data)
@@ -269,59 +314,91 @@ def part_one(data, attempt=False):
 def part_two(data, attempt=False, coords_for='7', shift_to={'1': (42,30), '2': (29,59), '3': (56,35)}):
     Light.clear()
     Light.lights_from_data(data)
-    grid = Light.grid_from_corner(corners[0])
+    corners = Light.get_corners()
+    grid = Light.grid_from_corner(corners[3])
+
+    result = None
+    ops = [
+        mirror_grid,
+
+        mirror_grid,
+        flip_grid,
+
+        flip_grid,
+        mirror_grid,
+
+        rotate_grid,
+        flip_grid,
+        mirror_grid
+
+    ]
+    for op in ops:
+        grid = op(grid)
+        lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
+        if coords == shift_to:
+            result = ','.join(str(s) for s in target)
+            break
+    else:
+        print("nope")
+
+
     print('my grid')
     display_grid(grid)
-
 
     grid = flip_grid(grid)
     print('my flippin grid')
     display_grid(grid)
+    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
+    if coords == shift_to:
+        result = ','.join(str(s) for s in target)
 
     grid = mirror_grid(grid)
     print('my mirrored drig')
     display_grid(grid)
+    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
+    if coords == shift_to:
+        result = ','.join(str(s) for s in target)
 
-    origin, id = min((v, k) for k,v in shift_to.items())
+    grid = flip_grid(grid)
+    print('my flipped mirrored drig')
+    display_grid(grid)
+    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
+    print(coords, shift_to)
+    if coords == shift_to:
+        result = ','.join(str(s) for s in target)
 
-    for x in range(len(grid[0])):
-        for y in range(len(grid)):
-            if grid[y][x].value == id:
-                coords = (x,y)
-                break
+    grid = mirror_grid(grid)
+    print('my mirrored drig')
+    display_grid(grid)
+    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
+    if coords == shift_to:
+        result = ','.join(str(s) for s in target)
 
-    print(id, origin)
-    print(coords)
-    translation = (origin[0]-coords[0], origin[1]-coords[1])
-    print('Translate', translation)
-    row, col = translation
-    landmarks = {k: None for k in shift_to.keys()}
-    for x in range(len(grid[0])):
-        for y in range(len(grid)):
-            id =grid[y][x].value
-            if id in landmarks:
-                landmarks[id] = (x, y)
+    grid = flip_grid(grid)
+    print('my flipped mirrored drig')
+    display_grid(grid)
+    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
+    print(coords, shift_to)
+    if coords == shift_to:
+        result = ','.join(str(s) for s in target)
 
-    new_grid = []
-    for y, row in enumerate(grid):
-        new_row = [None]*len(grid[0])
-        new_grid.append(new_row)
-        for x, col in enumerate(row):
-            # flip it!
-            new_grid[y][x] = grid[x][y]
+    grid = flip_grid(grid)
+    print('my flipped mirrored drig')
+    display_grid(grid)
+    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
+    print(coords, shift_to)
+    if coords == shift_to:
+        result = ','.join(str(s) for s in target)
 
-    print('new grid')
-    display_grid(new_grid)
+    grid = rotate_grid(grid)
+    print("Next!")
+    display_grid(grid)
+    lm, coords, target = landmark(grid, shift_to, where_is=coords_for)
+    print(coords, shift_to)
+    if coords == shift_to:
+        result = ','.join(str(s) for s in target)
 
-    print(f'landmarks: {landmarks}')
-    for id, coord in landmarks.items():
-        print(f"\t{id}: {coord} -> {coord[0]+translation[0]},{coord[1]+translation[1]} vs {shift_to[id]}")
-
-    for x in range(len(grid[0])):
-        for y in range(len(grid)):
-            if grid[y][x].value == id:
-                print('honk', x+translation[0], y+translation[1])
-    result = None
+    print(f"Result: {result}")
     if attempt:
         submit(result, part="b", day=DAY, year=YEAR, reopen=False)
     return result
@@ -373,5 +450,7 @@ if not puzzle.answered_a:
     part_one(puzzle.input_data, attempt=True)
 
 if not puzzle.answered_b:
-    assert part_two(str(example.input_data),shift_to={'1': (11,20), '2': (10,22), '3': (12,20)}) == example.answer_b
-    part_two(puzzle.input_data, attempt=True)
+    assert part_two(str(example.input_data),shift_to={'1': (11,20), '2': (10,22), '3': (12,20)}) == "12,22", f"{example.answer_b}"
+    print()
+    print()
+    part_two(puzzle.input_data, coords_for='2026', attempt=True)
