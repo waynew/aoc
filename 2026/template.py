@@ -1,5 +1,5 @@
 # /// script
-# dependencies = ['advent-of-code-data']
+# dependencies = ['advent-of-code-data', 'pudb']
 # ///
 import io
 import logging
