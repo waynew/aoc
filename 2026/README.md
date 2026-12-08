@@ -610,6 +610,88 @@ approach to easily dig through this data.
 We went from a pretty staightforward link to a new approach where X isn't one
 of the `A->D`. I wondered about the `H` in the example data.
 
+- WayneWerner, 2026-12-08
+
+### 2026-12-08 09:06:50
+
+Okay, pretty sure that class based recurion is going to be the easiest thing here.
+
+If we know our `where` then we can simply return it, otherwise we're gonna have
+to compute the `where` using the `how` of our `relations`.
+
+It would, of course, be possible to write it sans classes, but sometimes that's
+just the easiest way to follow the process.
+
+So let's get this started; we generally have the parsing done already, there
+are probably some length calculations we need to change but let's give this a
+shot.
+
+
+### 2026-12-08 10:22:20
+
+I definitely have a recursion issue here. I know it's with some of the tricky
+data; I had hoped it would be pretty straightforward, but it looks like I need
+to dig down through the connections... the `repr` of my items pretty quickly
+shows some recursive links:
+
+
+    Mark(
+        name="PNHQ",
+        how="surrounding",
+        relations={
+            "next": Mark(
+                name="MFPM",
+                how="between",
+                relations={
+                    "left": Mark(
+                        name="RGH",
+                        how="surrounding",
+                        relations={
+                            "next": Mark(
+                                name="MFPM", how="between", relations={...}, where=None
+                            ),
+                            "far": Mark(
+                                name="PNHQ", how="surrounding", relations={...}, where=None
+                            ),
+                        },
+                        where=None,
+                    ),
+                    "right": Mark(
+                        name="PNHQ", how="surrounding", relations={...}, where=None
+                    ),
+                },
+                where=None,
+            ),
+            "far": Mark(
+                name="RGH",
+                how="surrounding",
+                relations={
+                    "next": Mark(
+                        name="MFPM",
+                        how="between",
+                        relations={
+                            "left": Mark(
+                                name="RGH", how="surrounding", relations={...}, where=None
+                            ),
+                            "right": Mark(
+                                name="PNHQ", how="surrounding", relations={...}, where=None
+                            ),
+                        },
+                        where=None,
+                    ),
+                    "far": Mark(
+                        name="PNHQ", how="surrounding", relations={...}, where=None
+                    ),
+                },
+                where=None,
+            ),
+        },
+        where=None,
+    )
+
+There doesn't seem to be a way with the way I'm storing my data to nail that
+down.
+
 ## Day 8
 
 I guess I can start this before I finish with Day 7. So I'm gonna.

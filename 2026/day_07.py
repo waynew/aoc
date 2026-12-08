@@ -16,6 +16,90 @@ YEAR = 2026
 log = logging.getLogger(f"day{DAY:02}")
 puzzle = get_puzzle(year=YEAR, day=DAY)
 
+Coord = namedtuple('Coord', 'x,y')
+
+
+class Mark:
+    all = {}
+    _show_coords = False
+
+    def __init__(self, name, how, relations=None, where=None):
+        self.name = name
+        self.how = how
+        self.relations = relations
+        self.where = where
+
+    def __repr__(self):
+        return f'Mark(name={self.name!r}, how={self.how!r}, relations={self.relations!r}, where={self.where!r})'
+
+    def __str__(self):
+        return f'Mark(name={self.name!r}, how={self.how!r})'
+
+    @classmethod
+    def create_all(cls, data):
+        cls.all.clear()
+
+        for line in io.StringIO(data):
+            bits = line.split()
+            name = bits[0]
+            mark = cls.all.get(name) or Mark(name=name, how=None)
+            cls.all[mark.name] = mark
+            if "is at" in line:
+                x, y = [int(b) for b in bits[-1].split(",")]
+                mark.how = 'known'
+                mark.where = Coord(x=x,y=y)
+            elif "between" in line:
+                left = cls.all.get(bits[-3]) or Mark(bits[-3], how=None)
+                right = cls.all.get(bits[-1]) or Mark(bits[-1], how=None)
+                cls.all[left.name] = left
+                cls.all[right.name] = right
+                mark.how = 'between'
+                mark.relations = {'left': left, 'right': right}
+
+                if left.how is None:
+                    left.how = 'surrounding'
+                    left.relations = {'next': mark, 'far': right}
+
+                if right.how is None:
+                    right.how = 'surrounding'
+                    right.relations = {'next': mark, 'far': left}
+            elif "from" in line:
+                other = cls.all.get(bits[-1]) or Mark(name=bits[-1], how=None)
+                cls.all[bits[-1]] = other
+                mark.how = 'from'
+                x, y = [int(b) for b in bits[2].split(",")]
+                mark.relations = {"other": other, "dist": Coord(x,y)}
+
+                if other.how is None:
+                    other.how = 'from'
+                    other.relations = {"other":mark, "dist": Coord(-x, -y)}
+
+    @property
+    def coords(self):
+        if self.where is None:
+            match self.how:
+                case 'known':
+                    coord = self.location
+                case 'from':
+                    dist = self.relations['dist']
+                    other = self.relations['other']
+                    if other.coords is None: breakpoint()
+                    self.where = Coord(x=other.coords.x+dist.x, y=other.coords.y+dist.y)
+                case 'between':
+                    left = self.relations['left']
+                    right = self.relations['right']
+                    dist_x = (right.coords.x-left.coords.x) // 2
+                    dist_y = (right.coords.y-left.coords.y) // 2
+                    mid_x = left.coords.x + dist_x
+                    mid_y = left.coords.y + dist_y
+                    self.where = Coord(x=mid_x, y=mid_y)
+                case _:
+                    breakpoint()
+                    coord = None
+
+        return self.where
+
+
 
 def part_one(data, attempt=False, target='SHOVEL'):
     steps = {}
@@ -89,8 +173,10 @@ def part_one(data, attempt=False, target='SHOVEL'):
     return result
 
 
-def part_two(data, attempt=False):
-    result = part_one(data, target='X')
+def part_two(data, attempt=False, target='X'):
+    Mark.create_all(data=data)
+    mark = Mark.all[target]
+    result = ','.join(str(s) for s in mark.coords)
     if attempt:
         submit(result, part="b", day=DAY, year=YEAR, reopen=False)
     return result
@@ -104,4 +190,9 @@ if not puzzle.answered_a:
     part_one(puzzle.input_data, attempt=True)
 
 if not puzzle.answered_b:
+    print(example.input_data)
+    pt = part_two(example.input_data, target='SHOVEL')
+    assert pt == example.answer_a, f"{pt} - {example.answer_a}"
+    pt = part_two(puzzle.input_data, target='B')
+    print(pt)
     part_two(puzzle.input_data, attempt=True)
