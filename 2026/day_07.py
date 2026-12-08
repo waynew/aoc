@@ -17,24 +17,26 @@ log = logging.getLogger(f"day{DAY:02}")
 puzzle = get_puzzle(year=YEAR, day=DAY)
 
 Coord = namedtuple("Coord", "x,y")
+Between = namedtuple("Between", "left,right")
+Around = namedtuple("Around", "next,far")
+From = namedtuple("From", "other,dist")
 
 
 class Mark:
     all = {}
     _show_coords = False
-    _finding_coords = set()
+    _finding_coords = {}
 
-    def __init__(self, name, how, relations=None, where=None):
+    def __init__(self, name, relations=None, where=None):
         self.name = name
-        self.how = how
-        self.relations = relations
+        self.relations = relations or {}
         self.where = where
 
     def __repr__(self):
-        return f"Mark(name={self.name!r}, how={self.how!r}, relations={self.relations!r}, where={self.where!r})"
+        return f"Mark(name={self.name!r}, relations={self.relations!r}, where={self.where!r})"
 
     def __str__(self):
-        return f"Mark(name={self.name!r}, how={self.how!r})"
+        return f"Mark(name={self.name!r}, how={",".join(self.relations)})"
 
     @classmethod
     def create_all(cls, data):
@@ -43,108 +45,63 @@ class Mark:
         for line in io.StringIO(data):
             bits = line.split()
             name = bits[0]
-            mark = cls.all.get(name) or Mark(name=name, how=None)
+            mark = cls.all.get(name) or Mark(name=name)
             cls.all[mark.name] = mark
             if "is at" in line:
                 x, y = [int(b) for b in bits[-1].split(",")]
-                mark.how = "known"
-                mark.where = Coord(x=x, y=y)
+                mark.where = mark.relations['at'] = Coord(x=x, y=y)
+
             elif "between" in line:
-                left = cls.all.get(bits[-3]) or Mark(bits[-3], how=None)
-                right = cls.all.get(bits[-1]) or Mark(bits[-1], how=None)
+                left = cls.all.get(bits[-3]) or Mark(bits[-3])
+                right = cls.all.get(bits[-1]) or Mark(bits[-1])
+                mark.relations.setdefault('between', set())
+                left.relations.setdefault('surrounding', set())
+                right.relations.setdefault('surrounding', set())
+
                 cls.all[left.name] = left
                 cls.all[right.name] = right
-                mark.how = "between"
-                mark.relations = {"left": left, "right": right}
+                mark.relations['between'].add(Between(left=left, right=right))
 
-                if left.how is None:
-                    left.how = "surrounding"
-                    left.relations = {"next": mark, "far": right}
+                left.relations['surrounding'].add(Around(next=mark, far=right))
+                right.relations['surrounding'].add(Around(next=mark, far=left))
 
-                if right.how is None:
-                    right.how = "surrounding"
-                    right.relations = {"next": mark, "far": left}
             elif "from" in line:
-                other = cls.all.get(bits[-1]) or Mark(name=bits[-1], how=None)
+                other = cls.all.get(bits[-1]) or Mark(name=bits[-1])
+                mark.relations.setdefault('from', set())
+                other.relations.setdefault('from', set())
                 cls.all[bits[-1]] = other
                 mark.how = "from"
                 x, y = [int(b) for b in bits[2].split(",")]
-                mark.relations = {"other": other, "dist": Coord(x, y)}
-
-                if other.how is None:
-                    other.how = "from"
-                    other.relations = {"other": mark, "dist": Coord(-x, -y)}
+                mark.relations['from'].add(From(other=other, dist=Coord(x, y)))
+                other.relations['from'].add(From(other=mark, dist=Coord(-x, -y)))
 
     @classmethod
-    def fill_out_coords(cls):
-        prev_count = -1
-        decreasing = True
-        pass_num = 0
-        known = set()
-        while decreasing:
-            pass_num += 1
-            missing = set()
-            for mark in cls.all.values():
-                if mark.how == 'known':
-                    mark.coords
-                    known.add(mark.name)
-                elif mark.how == 'from' and mark.relations['other'].where is not None:
-                    mark.coords
-                    known.add(mark.name)
-                elif mark.how == 'between':
-                    if mark.relations['left'].where is not None and mark.relations['right'].where is not None:
-                        mark.coords
-                        known.add(mark.name)
-                    else:
-                        missing.add(mark.name)
-                elif mark.how == 'surrounding':
-                    if mark.relations['next'].where is not None and mark.relations['far'].where is not None:
-                        known.add(mark.name)
-                        mark.coords
-                    else:
-                        missing.add(mark.name)
-            decreasing = len(missing) < prev_count or prev_count < 0 
-            prev_count = len(missing)
-            print(f"Pass {pass_num} count: {len(missing)}")
-
-        log.debug(f'Not found: \n\t{"\n\t".join(missing)}')
-        with open('/tmp/missing.txt', 'w') as f:
-            f.write('\n'.join(missing))
-
-        with open('/tmp/known.txt', 'w') as f:
-            f.write('\n'.join(known))
+    def count_unknown(cls):
+        return sum(1 for mark in cls.all.values() if mark.where is None)
 
 
     @property
     def coords(self):
-        if self.name == "VVBFFM":
-            print(self.relations['left'].name, self.relations['right'].name)
-        if self.name in Mark._finding_coords:
-            return self.where
-
-        Mark._finding_coords.add(self.name)
         if self.where is None:
-            match self.how:
-                case "known":
-                    coord = self.location
-                case "from":
-                    dist = self.relations["dist"]
-                    other = self.relations["other"]
-                    self.where = Coord(
-                        x=other.coords.x + dist.x, y=other.coords.y + dist.y
-                    )
-                case "between":
-                    left = self.relations["left"]
-                    right = self.relations["right"]
-                    dist_x = (right.coords.x - left.coords.x) // 2
-                    dist_y = (right.coords.y - left.coords.y) // 2
-                    mid_x = left.coords.x + dist_x
-                    mid_y = left.coords.y + dist_y
-                    self.where = Coord(x=mid_x, y=mid_y)
-                case _:
-                    coord = None
+            if 'at' in self.relations:
+                self.where = self.relations['at']
+            elif 'from' in self.relations:
+                for rel in self.relations['from']:
+                    # TODO: We hit recursion here. Or it causes a failure -W. Werner, 2026-12-08
+                    if rel.other.coords:
+                        self.where = Coord(
+                            x=rel.other.coords.x + rel.dist.x, y=rel.other.coords.y + re.dist.y
+                        )
+                        break
+            elif 'between' in self.relations:
+                for rel in self.relations['between']:
+                    if rel.right.coords and rel.left.coords:
+                        dist_x = (rel.right.coords.x - rel.left.coords.x) // 2
+                        dist_y = (rel.right.coords.y - rel.left.coords.y) // 2
+                        mid_x = rel.left.coords.x + dist_x
+                        mid_y = rel.left.coords.y + dist_y
+                        self.where = Coord(x=mid_x, y=mid_y)
 
-        Mark._finding_coords.remove(self.name)
         return self.where
 
 
@@ -234,8 +191,6 @@ def part_one(data, attempt=False, target="SHOVEL"):
 
 def part_two(data, attempt=False, target="X"):
     Mark.create_all(data=data)
-
-    Mark.fill_out_coords()
 
     mark = Mark.all[target]
     print(mark.coords)
