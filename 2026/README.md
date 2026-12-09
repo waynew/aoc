@@ -753,6 +753,21 @@ That's suggesting that might work. I also know that I only need 8 for my test,
 16 for my length. In theory I might be able to do some kind of cycle? Not
 certain.
 
+## Day 9
+
+[`09.py`]: 09.py
+
+### 2026-12-09 10:09:54
+
+Assuming that part 1 of this one is easy-ish, I'm going to start on this before
+I dive back into Day 7.
+
+Okay, so let's change to just the day because typing `day_` is annoying. Quick
+check for our data...
+
+
+
+
 
 [`day_01.py`]: day_01.py
 [`day_02.py`]: day_02.py
@@ -762,7 +777,7 @@ certain.
 [`day_06.py`]: day_06.py
 [`day_07.py`]: day_07.py
 [`day_08.py`]: day_08.py
-[`day_09.py`]: day_09.py
+[`09.py`]: 09.py
 [`day_10.py`]: day_010.py
 [`day_11.py`]: day_011.py
 [`day_12.py`]: day_012.py
