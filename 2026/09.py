@@ -28,6 +28,18 @@ PRINT_TIME_MICROSECONDS = {
         '#': 0,
 }
 
+DIR_TO_VALUE = {
+    'U': '|',
+    'D': '|',
+    'DU': '|',
+    'L': '-',
+    'R': '-',
+    'LR': '-',
+    'LU': 'J',
+    'RU': 'L',
+    'DL': '7',
+    'DR': 'F',
+}
 
 def grid_microseconds(grid):
     total_microseconds = 0
@@ -70,6 +82,28 @@ def surrounding(row,col,grid):
 
     return around
 
+
+def connectable_directions(around):
+    dirs = []
+    from_below = set('.|F7')
+    from_above = set('.|JL')
+    from_left = set('.-7J')
+    from_right = set('.-FL')
+    if around['above'] in from_below:
+        dirs.append('U')
+
+    if around['below'] in from_above:
+        dirs.append('D')
+
+    if around['left'] in from_right:
+        dirs.append('L')
+
+    if around['right'] in from_left:
+        dirs.append('R')
+
+    return ''.join(sorted(dirs))
+
+
 def around_to_value(around):
     if around['above'] == '.' == around['below']:
         return '|'
@@ -98,18 +132,27 @@ def fill_grid(grid):
     while not solved:
         knowable = dict()
         for i, row in enumerate(grid):
-            for j, col in enumerate(grid):
+            for j, char in enumerate(row):
+                if char != '.':
+                    continue
                 around = surrounding(row=i, col=j, grid=grid)
+                dirs = connectable_directions(around)
 
-                if sum(1 for val in around.values() if val =='.') <= 2:
-                    knowable[(i,j)] = around
+                if dirs and len(dirs) <= 2:
+                    knowable[(i,j)] = {"around": around, "dirs": dirs}
 
         for known, around in knowable.items():
-            value = around_to_value(around)
-            grid[known[0]][known[1]] = value
+            log.debug(f"{known} - {around}")
+            #value = around_to_value(around)
+            grid[known[0]][known[1]] = DIR_TO_VALUE[around['dirs']]
 
-        log.debug(f"We know {knowable}")
-        solved = True
+        log.debug(f"We know {len(knowable)}")
+        solved = not knowable
+        log.debug(f"Grid length {len(grid)}")
+        if len(grid) == 10:
+            print(grid[8])
+            print(surrounding(row=8, col=0, grid=grid))
+        display_grid(grid)
 
     return grid
 
@@ -138,9 +181,11 @@ example = puzzle.examples[0]
 
 if not puzzle.answered_a:
 
-    p1_ans = part_one(puzzle.input_data, attempt=False)
+    #p1_ans = part_one(puzzle.input_data, attempt=False)
     print('\n')
     p1_sample = part_one(example.input_data)
+    print('\n')
+    p2_sample = part_one(puzzle.examples[2].input_data)
     print('\n')
     assert p1_sample == int(example.answer_a), f"{p1_sample} vs {example.answer_a}"
     p1_ans = part_one(puzzle.input_data, attempt=True)

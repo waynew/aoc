@@ -821,6 +821,11 @@ So what we need to know is connectable directions for a location. So my
 directions UDLR should be fine. I could `above`, `below`, etc. but I don't
 think that would help anything.
 
+### 2026-12-09 12:48:51
+
+Okay, nearly there, just forgot the case where we already know connections as
+opposed to just possibile.
+
 
 [`day_01.py`]: day_01.py
 [`day_02.py`]: day_02.py
