@@ -765,7 +765,19 @@ I dive back into Day 7.
 Okay, so let's change to just the day because typing `day_` is annoying. Quick
 check for our data...
 
+### 2026-12-09 10:25:56
 
+Okay looking at the data and the problem it seems highly possible that we're
+going to have a silly part of the puzzle where we display the traces, so I
+should go ahead and convert to a 2d array so we can start building out the
+correct schematic, and then display it for debugging and maybe for part B?
+
+I do also need a func for calcing the μs for print time.
+
+### 2026-12-09 11:00:02
+
+Okay so that's looking right for the small grid sample time, how about the
+example solution, should be 1853455
 
 
 
