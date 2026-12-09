@@ -85,20 +85,41 @@ def surrounding(row,col,grid):
 
 def connectable_directions(around):
     dirs = []
-    from_below = set('.|F7')
-    from_above = set('.|JL')
-    from_left = set('.-7J')
-    from_right = set('.-FL')
+    any_dir = set('.')
+    from_below = set('|F7')
+    from_above = set('|JL')
+    from_left = set('-7J')
+    from_right = set('-FL')
+
     if around['above'] in from_below:
+        if around['below'] in from_above:
+            return 'DU'
+        elif around['left'] in from_right:
+            return 'DL'
+        elif around['right'] in from_left:
+            return 'DR'
+    elif around['below'] in from_above:
+        if around['above'] in from_above:
+            return 'DU'
+        elif around['left'] in from_right:
+            return 'DL'
+        elif around['right'] in from_left:
+            return 'DR'
+    elif around['left'] in from_right:
+        if around['right'] in from_left:
+            return 'LR'
+
+
+    if around['above'] in any_dir.union(from_below):
         dirs.append('U')
 
-    if around['below'] in from_above:
+    if around['below'] in any_dir.union(from_above):
         dirs.append('D')
 
-    if around['left'] in from_right:
+    if around['left'] in any_dir.union(from_right):
         dirs.append('L')
 
-    if around['right'] in from_left:
+    if around['right'] in any_dir.union(from_left):
         dirs.append('R')
 
     return ''.join(sorted(dirs))
