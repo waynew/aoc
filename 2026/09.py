@@ -59,11 +59,11 @@ def data_to_grid(data):
     return grid
 
 
-def display_grid(grid):
-    print('\n')
+def display_grid(grid, file=None):
+    print('\n', file=file)
     for row in grid:
-        print(''.join(row))
-    print('\n')
+        print(''.join(row), file=file)
+    print('\n', file=file)
 
 
 def surrounding(row,col,grid):
@@ -92,35 +92,31 @@ def connectable_directions(around):
     from_right = set('-FL')
 
     if around['above'] in from_below:
-        if around['below'] in from_above:
-            return 'DU'
-        elif around['left'] in from_right:
-            return 'DL'
-        elif around['right'] in from_left:
-            return 'DR'
-    elif around['below'] in from_above:
-        if around['above'] in from_below:
-            return 'DU'
-        elif around['left'] in from_right:
-            return 'DL'
-        elif around['right'] in from_left:
-            return 'DR'
-    elif around['left'] in from_right:
-        if around['right'] in from_left:
-            return 'LR'
-
-
-    if around['above'] in any_dir.union(from_below):
         dirs.append('U')
-
-    if around['below'] in any_dir.union(from_above):
+    
+    if around['below'] in from_above:
         dirs.append('D')
 
-    if around['left'] in any_dir.union(from_right):
+    if around['left'] in from_right:
         dirs.append('L')
 
-    if around['right'] in any_dir.union(from_left):
+    if around['right'] in from_left:
         dirs.append('R')
+
+
+    if len(dirs) < 2:
+        if around['above'] == '.':
+            dirs.append('U')
+        
+        if around['below'] == '.':
+            dirs.append('D')
+
+        if around['left'] == '.':
+            dirs.append('L')
+
+        if around['right'] == '.':
+            dirs.append('R')
+
 
     return ''.join(sorted(dirs))
 
@@ -170,11 +166,8 @@ def fill_grid(grid):
         log.debug(f"We know {len(knowable)}")
         solved = not knowable
         log.debug(f"Grid length {len(grid)}")
-        if len(grid) == 10:
-            print(grid[8])
-            print(surrounding(row=8, col=0, grid=grid))
-        display_grid(grid)
-        print(knowable)
+        with open('/tmp/grids.txt', 'a') as f:
+            display_grid(grid, file=f)
 
     return grid
 
@@ -224,6 +217,7 @@ L-J
 
 assert grid_microseconds(data_to_grid(tiny)) == 50104
 assert grid_microseconds(data_to_grid(example_final)) == 1853455 == solve_the_part(example_final)
+part_one(puzzle.input_data, attempt=False)
 
 if not puzzle.answered_a:
     p1_ans = part_one(puzzle.input_data, attempt=True)

@@ -838,8 +838,53 @@ Ooooh. I bet there's a problem with verifying some things but having an
 ambiguous option - it says "since there are already two adjacent traces
 connecting to it" but do I have any where there's more than two?
 
+### 2026-12-09 16:10:16
+
+Hrm. Well, that didn't actually take. I did check & started just returning the
+...
+
+### 2026-12-09 16:28:38
+
+Not sure what I was talking about there but I think I did find the smoking gun,
+and it's basically what I thought.
 
 
+Look at this `?`
+
+    -7#F--
+    7..?7F
+    L..F7.
+
+That would look like this:
+
+    -7#F--
+    7...7F
+    L..F7.
+
+Righ now I'm changing it to:
+
+    -7#F--
+    7..F7F
+    L7.F7.
+
+Yeah, that's not right. `F` should be `L`.
+
+    -7#F--
+    7..L7F
+    L7.F7.
+
+Let's think about this dude. It's going to get surrounding:
+
+       F  
+      .?7 
+       F  
+
+So U + R are definitely connected. So I guess if we have less than 2
+connections is when we want to report the optional connections...
+
+### 2026-12-09 16:51:58
+
+Yep! That was it!
 
 [`day_01.py`]: day_01.py
 [`day_02.py`]: day_02.py
