@@ -70,8 +70,6 @@ def surrounding(row,col,grid):
 
     return around
 
-
-
 def around_to_value(around):
     if around['above'] == '.' == around['below']:
         return '|'

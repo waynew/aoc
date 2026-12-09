@@ -816,7 +816,10 @@ For the right, one of `|,L,#,F`.
 
 For below, one of `#,-,F,7`.
 
-So what we need to know is connectable directions for a location.
+So what we need to know is connectable directions for a location. So my
+`surrounding` function is good. But I need a different one for connectable
+directions UDLR should be fine. I could `above`, `below`, etc. but I don't
+think that would help anything.
 
 
 [`day_01.py`]: day_01.py
