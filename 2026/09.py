@@ -99,7 +99,7 @@ def connectable_directions(around):
         elif around['right'] in from_left:
             return 'DR'
     elif around['below'] in from_above:
-        if around['above'] in from_above:
+        if around['above'] in from_below:
             return 'DU'
         elif around['left'] in from_right:
             return 'DL'
@@ -174,14 +174,17 @@ def fill_grid(grid):
             print(grid[8])
             print(surrounding(row=8, col=0, grid=grid))
         display_grid(grid)
+        print(knowable)
 
     return grid
 
 def solve_the_part(data):
     grid = data_to_grid(data)
     grid = fill_grid(grid)
+    ms = grid_microseconds(grid)
     display_grid(grid)
-    return grid_microseconds(grid)
+    print(ms)
+    return ms
 
 
 def part_one(data, attempt=False):
@@ -200,15 +203,29 @@ def part_two(data, attempt=False):
 
 example = puzzle.examples[0]
 
-if not puzzle.answered_a:
+example_final = '''
+F7F-.....7
+|||F..|L..
+..||FJL-..
+...LJF-..J
+L..7#L..-7
+F..JF-.F7|
+|F7#L..|||
+|||F...JLJ
+||||..---7
+LJLJL----J
+'''.strip()
 
-    #p1_ans = part_one(puzzle.input_data, attempt=False)
-    print('\n')
-    p1_sample = part_one(example.input_data)
-    print('\n')
-    p2_sample = part_one(puzzle.examples[2].input_data)
-    print('\n')
-    #assert p1_sample == int(example.answer_a), f"{p1_sample} vs {example.answer_a}"
+tiny = '''
+F-7
+|#|
+L-J
+'''.strip()
+
+assert grid_microseconds(data_to_grid(tiny)) == 50104
+assert grid_microseconds(data_to_grid(example_final)) == 1853455 == solve_the_part(example_final)
+
+if not puzzle.answered_a:
     p1_ans = part_one(puzzle.input_data, attempt=True)
 
 if not puzzle.answered_b:

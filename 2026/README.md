@@ -826,6 +826,20 @@ think that would help anything.
 Okay, nearly there, just forgot the case where we already know connections as
 opposed to just possibile.
 
+### 2026-12-09 14:30:39
+
+Hrrrrrrrrm. Looks like all of the samples are perfectly passing which means
+that there's a case in the final data that I've got borked. I did have some
+directions swapped in the examples. Lemme double check that, I guess.
+
+### 2026-12-09 14:32:45
+
+Ooooh. I bet there's a problem with verifying some things but having an
+ambiguous option - it says "since there are already two adjacent traces
+connecting to it" but do I have any where there's more than two?
+
+
+
 
 [`day_01.py`]: day_01.py
 [`day_02.py`]: day_02.py
