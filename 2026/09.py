@@ -2,6 +2,7 @@
 # dependencies = ['advent-of-code-data', 'pudb']
 # ///
 import io
+import copy
 import logging
 from collections import Counter, namedtuple
 from itertools import *
@@ -53,15 +54,76 @@ def display_grid(grid):
     print('\n')
 
 
+def surrounding(row,col,grid):
+    around = {'above': None, 'below': None, 'left': None, 'right': None}
+    if row > 0:
+        around['above'] = grid[row-1][col]
+
+    if row < len(grid)-1:
+        around['below'] = grid[row+1][col]
+
+    if col > 0:
+        around['left'] = grid[row][col-1]
+
+    if col < len(grid[row])-1:
+        around['right'] = grid[row][col+1]
+
+    return around
+
+
+
+def around_to_value(around):
+    if around['above'] == '.' == around['below']:
+        return '|'
+    elif around['left'] == '.' == around['right']:
+        return '-'
+    elif around['below'] == '.' == around['right']:
+        return 'F'
+    elif around['below'] == '.' == around['left']:
+        return '7'
+    elif around['above'] == '.' == around['right']:
+        return 'L'
+    elif around['above'] == '.' == around['left']:
+        return 'J'
+    assert False, f"WTF {around}"
+
+
+def fill_grid(grid):
+    grid = copy.deepcopy(grid)
+    log.debug(f'Current corners: {grid[0][0]}, {grid[0][-1]}, {grid[-1][0]}, {grid[-1][-1]}')
+    grid[0][0] = 'F'
+    grid[0][-1] = '7'
+    grid[-1][0] = 'L'
+    grid[-1][-1] = 'J'
+
+    solved = False
+    while not solved:
+        knowable = dict()
+        for i, row in enumerate(grid):
+            for j, col in enumerate(grid):
+                around = surrounding(row=i, col=j, grid=grid)
+
+                if sum(1 for val in around.values() if val =='.') <= 2:
+                    knowable[(i,j)] = around
+
+        for known, around in knowable.items():
+            value = around_to_value(around)
+            grid[known[0]][known[1]] = value
+
+        log.debug(f"We know {knowable}")
+        solved = True
+
+    return grid
+
 def solve_the_part(data):
     grid = data_to_grid(data)
-    display_grid(data)
-    #grid_microseconds(grid)
+    grid = fill_grid(grid)
+    display_grid(grid)
+    return grid_microseconds(grid)
 
 
 def part_one(data, attempt=False):
-    solve_the_part(data)
-    result = None
+    result = solve_the_part(data)
     if attempt:
         submit(result, part="a", day=DAY, year=YEAR, reopen=False)
     return result
@@ -76,29 +138,12 @@ def part_two(data, attempt=False):
 
 example = puzzle.examples[0]
 
-fnord = '''
-F7F-.....7
-|||F..|L..
-..||FJL-..
-...LJF-..J
-L..7#L..-7
-F..JF-.F7|
-|F7#L..|||
-|||F...JLJ
-||||..---7
-LJLJL----J
-'''.strip()
-
 if not puzzle.answered_a:
 
     p1_ans = part_one(puzzle.input_data, attempt=False)
     print('\n')
     p1_sample = part_one(example.input_data)
     print('\n')
-    print(data_to_grid('F-7\n|#|\nL-J'))
-    print(grid_microseconds(data_to_grid('F-7\n|#|\nL-J')))
-    print(grid_microseconds(data_to_grid(fnord)))
-    print(display_grid(data_to_grid(fnord)))
     assert p1_sample == int(example.answer_a), f"{p1_sample} vs {example.answer_a}"
     p1_ans = part_one(puzzle.input_data, attempt=True)
 

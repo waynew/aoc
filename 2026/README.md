@@ -782,6 +782,41 @@ right, now we just need to build out the grid...
 
 Fun fact, this is basically the process that I planned to do on Day 7!
 
+### 2026-12-09 11:54:07
+
+Okay, we're getting there. I definitely see that I was just thinking about the
+`.` values. I'm going to have to change the knowable part. Right now I'm simply
+counting the `.` around but that's not right - consider the `?` here:
+
+    ...#..
+    ......
+    F?-.F.
+    L..7..
+    ......
+    ...#.
+
+At this point ? may have 2 periods but that doesnt' mean we can just give it a
+'|'
+
+Instead we need to ask what are the possible connections? With 2 or less
+possible connections we will *know* what the shape should be.
+
+So, possibile shapes:
+
+     .   
+   . ? .
+     .
+
+Now let's consider the value above. It's blocked if the value above is one of
+`#, -, L, J`
+
+For the left, one of `#,|, 7,J`.
+
+For the right, one of `|,L,#,F`.
+
+For below, one of `#,-,F,7`.
+
+So what we need to know is connectable directions for a location.
 
 
 [`day_01.py`]: day_01.py
