@@ -777,7 +777,10 @@ I do also need a func for calcing the μs for print time.
 ### 2026-12-09 11:00:02
 
 Okay so that's looking right for the small grid sample time, how about the
-example solution, should be 1853455
+example solution, should be 1853455... sweet! It does. So my time calc is
+right, now we just need to build out the grid...
+
+Fun fact, this is basically the process that I planned to do on Day 7!
 
 
 

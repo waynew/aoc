@@ -98,6 +98,7 @@ if not puzzle.answered_a:
     print(data_to_grid('F-7\n|#|\nL-J'))
     print(grid_microseconds(data_to_grid('F-7\n|#|\nL-J')))
     print(grid_microseconds(data_to_grid(fnord)))
+    print(display_grid(data_to_grid(fnord)))
     assert p1_sample == int(example.answer_a), f"{p1_sample} vs {example.answer_a}"
     p1_ans = part_one(puzzle.input_data, attempt=True)
 
