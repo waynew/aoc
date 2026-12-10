@@ -841,6 +841,12 @@ mean, because you can't find X, for certain. There *may* be a box out here
 somewhere that makes up the corners of an X though. Let's see if we can find a
 perfect square somewhere.
 
+### 2026-12-09 22:43:19
+
+Welp. I give right up on this one. I don't even know where to go from here.
+
+---
+
 ## Day 8
 
 I guess I can start this before I finish with Day 7. So I'm gonna.
@@ -860,6 +866,21 @@ I think I"m goint to need a tree *here*, but I'm not entirely sure. I do know
 That's suggesting that might work. I also know that I only need 8 for my test,
 16 for my length. In theory I might be able to do some kind of cycle? Not
 certain.
+
+### 2026-12-09 22:46:29
+
+OK, back here after flopping on day 7.a
+
+We don't have to maintain the *entire* string, we just need to make it long
+enough to get to our start. How many steps do we need to take to get to the
+target string? What step size are we using?
+
+### 2026-12-09 23:10:55
+
+Way past bedtime, I can tell I'm on the right track, I just need some
+sleepytime.
+
+---
 
 ## Day 9
 

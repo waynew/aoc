@@ -160,11 +160,31 @@ class Mark:
 
     @classmethod
     def fml(cls):
+        coords = [v.where for v in cls.all.values() if v.where is not None]
+        by_x = defaultdict(list)
+        by_y = defaultdict(list)
+
+        for coord in coords:
+            by_x[coord.x].append(coord)
+            by_y[coord.y].append(coord)
+
+
+        cx = Counter(c.x for c in coords)
+        cy = Counter(c.y for c in coords)
+        print(cx.most_common())
+        print(cy.most_common())
+
+        print()
+        print(by_y[11672])
+        print()
+        print(by_y[17096])
+
+        exit
+        return
         cols = max(v.where.x for v in cls.all.values() if v.where is not None)+1
         rows = max(v.where.y for v in cls.all.values() if v.where is not None)+1
 
         grid = [[' ']*cols for _ in range(rows)]
-
 
         for where in (v.where for v in cls.all.values() if v.where is not None):
             try:

@@ -31,6 +31,21 @@ def make_pw_string(seed, start, length):
     return "".join(pw_string[start - 1 : start - 1 + length])
 
 
+def find_ludicrous_seed(seed, length=100000000000000):
+    strlen = 1
+    pw_string = list(seed)
+    fake_length = len(pw_string)
+    while fake_length < length:
+        log.debug(f"{strlen} - {''.join(pw_string)}")
+        to_append = pw_string[:strlen*2-1]
+        pw_string.extend(to_append[::-1])
+        pw_string = pw_string[strlen-1:]
+        fake_length += strlen
+        strlen += 1
+
+        input()
+    return "".join(pw_string)
+
 def part_one(data, attempt=False):
     data = data.splitlines()
     seed = data[0].split()[-1]
@@ -50,6 +65,11 @@ def part_two(data, attempt=False):
     seed = data[0].split()[-1]
     password_start = int(data[1].split()[-1])
     password_length = int(data[2].split()[-1])
+
+    seed = find_ludicrous_seed(seed)
+
+
+    exit()
     pw_string = make_pw_string(
         seed=seed, start=password_start + 100000000000000, length=password_length
     )
