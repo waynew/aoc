@@ -3,7 +3,7 @@
 # ///
 import io
 import logging
-from collections import Counter, namedtuple
+from collections import Counter, namedtuple, defaultdict
 from itertools import *
 
 from aocd import get_puzzle, submit
@@ -40,7 +40,7 @@ class Mark:
         return f"Mark(name={self.name!r}, how={",".join(self.relations)}, where={self.where!r}, wants={self.wants!r})"
 
     @property
-    def wants(self):
+    def old_wants(self):
         my_wants = set()
         if 'from' in self.relations:
             for fr in self.relations['from']:
@@ -55,6 +55,25 @@ class Mark:
                 my_wants.add((rel.next.name, rel.far.name))
 
         return tuple(sorted(my_wants))
+
+    @property
+    def wants(self):
+        my_wants = set()
+        if 'from' in self.relations:
+            for fr in self.relations['from']:
+                my_wants.add(fr.other.name)
+
+        if 'between' in self.relations:
+            for rel in self.relations['between']:
+                my_wants.add(rel.left.name)
+                my_wants.add(rel.right.name)
+
+        if 'surrounding' in self.relations:
+            for rel in self.relations['surrounding']:
+                my_wants.add(rel.next.name)
+                my_wants.add(rel.far.name)
+
+        return my_wants
 
     @classmethod
     def create_all(cls, data):
@@ -100,68 +119,135 @@ class Mark:
 
     @classmethod
     def grow_coords(cls, target=None):
-        while any(m.where is None for m in cls.all.values()):
+        last_attempt = None
+        for i in range(1,12):
+            wanted_by = defaultdict(set)
             known = dict()
             has_needs = dict()
             for mark in cls.all.values():
                 if mark.where is None:
                     has_needs[mark.name] = mark
+                    for want in mark.wants:
+                        wanted_by[want].add(mark.name)
                 else:
                     known[mark.name] = mark
 
-            ##with open('/tmp/known.txt', 'w') as f:
-            #    print('\n'.join(known.keys()), file=f)
 
+            print(f'pass {i}, we know', len(known))
+            for mark in cls.all.values():
+                if mark.where is not None:
+                    needs = wanted_by.get(mark.name, set()).copy()
+                    #log.debug(mark.name, 'is wanted by', len(needs))
+                    for need in needs:
+                        needy = cls.all[need]
+                        if needy.where_from(mark):
+                            log.debug(f"{needy} needs have been met")
+                            wanted_by[mark.name].remove(needy.name)
 
-            find_count = 0
-            for needy in has_needs.values():
-                if needs := needy.needed_to_locate(known):
-                    if 'from' in needs:
-                        other = known[needs[1]]
-                        dist = needs[2]
-                        log.debug(f"Other: {other.where}")
-                        needy.where = Coord(
-                                x=other.where.x + dist.x, y=other.where.y + dist.y
-                        )
-                    elif 'between' in needs:
-                        left, right = known[needs[1]], known[needs[2]]
-                        dist_x = (right.coords.x - left.coords.x) // 2
-                        dist_y = (right.coords.y - left.coords.y) // 2
-                        mid_x = left.coords.x + dist_x
-                        mid_y = left.coords.y + dist_y
-                        needy.where = Coord(x=mid_x, y=mid_y)
-                    elif 'surrounding' in needs:
-                        next_, far = known[needs[1]], known[needs[2]]
-                        dist_x = (far.where.x - next_.where.x)
-                        dist_y = (far.where.y - next_.where.y)
-                        needy.where = Coord(x = next_.where.x - dist_x, y = next_.where.y-dist_y)
-                    else:
-                        assert False, f'what? {needs}'
-                    log.debug(f'We can find {needy.name} location - {needs}')
-                    find_count +=1 
-                else:
-                    log.debug(f"Cannot find {needy}")
+                        if needy.between_has(mark):
+                            log.debug(f"{needy} between needs have been met")
+                            wanted_by[mark.name].remove(needy.name)
 
+                        if needy.surrounding(mark):
+                            log.debug(f"{needy} between needs have been met")
+                            wanted_by[mark.name].remove(needy.name)
 
-            log.debug(f"We know {len(known)}/{len(cls.all)} values and just found {find_count} more")
-            if target is not None and target in known:
-                break
-
-#                for from_ in mark.relations.get('from', {}):
-#                    if from_.other.name in known:
-#
-#                for between in mark.relations.get('between', {}):
-#                    if not (between.left.where is None or between.right.where is None):
-#
-#                for surrounding in mark.relations.get('surrounding', {}):
-#                    if surrounding.next.name in known and surrounding.far.name in known:
-#                        log.debug(f"Surrounded by {surrounding.next!s} and {surrounding.far!s}")
-
-
+            if last_attempt == len(known):
+                needy.traverse()
+                assert False, "We're not learning any more locations"
+            last_attempt = len(known)
 
     @classmethod
     def count_unknown(cls):
         return sum(1 for mark in cls.all.values() if mark.where is None)
+
+    def traverse(self, level=0, seen=None):
+        seen = seen or set()
+        if self.name in seen:
+            print(f"{' '*level}{self.name} has already been seen with no known locations")
+            return
+        
+        seen.add(self.name)
+        if self.where is None:
+            print(f"{' '*level}{self.name} has no known location")
+        else:
+            print(f"{' '*level}{self.name} is at {self.where}")
+            return
+
+        for kind in self.relations:
+            print(f" {' '*level}{kind}")
+            match kind:
+                case 'from':
+                    assert False
+                case 'between':
+                    for rel in self.relations['between']:
+                        print(f"  {' '*level}R")
+                        rel.left.traverse(level=level+1, seen=seen)
+                        print(f"  {' '*level}L")
+                        rel.right.traverse(level=level+1, seen=seen)
+                case 'surrounding':
+                    for rel in self.relations['surrounding']:
+                        print(f"  {' '*level}N")
+                        rel.next.traverse(level=level+1, seen=seen)
+                        print(f"  {' '*level}F")
+                        rel.far.traverse(level=level+1, seen=seen)
+                case _:
+                    assert False
+
+
+    def where_from(self, other):
+        if 'from' in self.relations:
+            for r in self.relations['from']:
+                if r.other.name == other.name:
+                    dist = r.dist
+                    break
+            else:
+                return None
+
+            if other.where:
+                self.where = Coord(
+                    x=other.where.x + dist.x, y=other.where.y + dist.y
+                )
+                return self.where
+        return None
+
+    def between_has(self, other):
+        if 'between' in self.relations:
+            rel = None
+            for btw in self.relations['between']:
+                if btw.left.name == other.name or btw.right.name == other.name:
+                    rel = btw
+                    break
+            else:
+                return None
+
+            if rel.left.where and rel.right.where:
+                dist_x = (rel.right.coords.x - rel.left.coords.x) // 2
+                dist_y = (rel.right.coords.y - rel.left.coords.y) // 2
+                mid_x = rel.left.coords.x + dist_x
+                mid_y = rel.left.coords.y + dist_y
+                self.where = Coord(x=mid_x, y=mid_y)
+                return self.where
+        return None
+
+    def surrounding(self, other):
+        if 'surrounding' in self.relations:
+            for rel in self.relations['surrounding']:
+                if rel.next.name == other.name or rel.far.name == other.name:
+                    break
+            else:
+                return None
+
+            if rel.next.where is None or rel.far.where is None:
+                return None
+
+            dist_x = rel.next.where.x - rel.far.where.x
+            dist_y = rel.next.where.y - rel.far.where.y
+
+            self.where = Coord(x=rel.next.where.x-dist_x, y=rel.next.where.y)
+            return self.where
+
+        return None
 
     def needed_to_locate(self, known):
         if 'from' in self.relations:

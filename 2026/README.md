@@ -773,6 +773,48 @@ Right?
 
 Or did I just miss a thing?
 
+### 2026-12-09 19:31:41
+
+Working on a theory. Can we see who's needed? Ah, looks like everyone.
+
+### 2026-12-09 19:44:21
+
+Okay, so 4 passes gets us all of the `from` relationships.
+
+### 2026-12-09 19:49:43
+
+OKay. Well, right now we do know that we'll be between some nodes that exist.
+
+### 2026-12-09 19:50:55
+
+Still increasing found after 5 passes, let's keep going
+
+### 2026-12-09 19:52:32
+
+Okay, hit a roadblock on this one. Now we probably need to do the surrounding
+one. We may know X is between Y and Z; If we know any two of these we can solve
+the rest.
+
+### 2026-12-09 19:58:06
+
+OK we deffo have a surrounding option...
+
+### 2026-12-09 20:01:05
+
+OKay, well we're basicall back where we started. Which is comforting, because
+it means that my processes were all doing the right thing, or headed in the
+right direction, anyway.
+
+So I guess let's try... Can I run down the references from any point, kind of
+like how I do just searching in vim? What is the process? I don't know my own
+where-abouts, so I want to check if any of my relationships know about theirs.
+Let's just try a silly seek with indent level and see what happens. I expect a
+badness and cycles.
+
+### 2026-12-09 20:15:48
+
+Yeeeeh! Recursion cycles hit it for sure. But hey, this is promising!
+
 ## Day 8
 
 I guess I can start this before I finish with Day 7. So I'm gonna.
