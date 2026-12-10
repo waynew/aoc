@@ -160,6 +160,30 @@ class Mark:
 
     @classmethod
     def fml(cls):
+        cols = max(v.where.x for v in cls.all.values() if v.where is not None)+1
+        rows = max(v.where.y for v in cls.all.values() if v.where is not None)+1
+
+        grid = [[' ']*cols for _ in range(rows)]
+
+
+        for where in (v.where for v in cls.all.values() if v.where is not None):
+            try:
+                grid[where.y][where.x] = '1'
+            except IndexError:
+                breakpoint()
+
+        smollest = min(v.where for v in cls.all.values() if v.where is not None)
+        lorgest = max(v.where for v in cls.all.values() if v.where is not None)
+
+        distance = lorgest.x - smollest.x, lorgest.y - smollest.y
+        print(distance)
+        print(distance[0]/distance[1])
+
+        with open('/tmp/out.txt', 'w') as f:
+            for row in grid:
+                print(''.join(row), file=f)
+        exit()
+        return
         origin = next(iter(v for v in cls.all.values() if v.where is not None)).where
         top_left = top_right = bottom_right = origin
 

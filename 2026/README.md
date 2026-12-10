@@ -833,6 +833,14 @@ Oh no no no.
 
 I'm gonna hate myself, huh?
 
+### 2026-12-09 22:33:06
+
+Well, it wasn't obviously in the output an the point intersection didn't work
+for the coords I chose... I'm not sure what else the "under a giant X" could
+mean, because you can't find X, for certain. There *may* be a box out here
+somewhere that makes up the corners of an X though. Let's see if we can find a
+perfect square somewhere.
+
 ## Day 8
 
 I guess I can start this before I finish with Day 7. So I'm gonna.
