@@ -153,9 +153,49 @@ class Mark:
                             wanted_by[mark.name].remove(needy.name)
 
             if last_attempt == len(known):
-                needy.traverse()
-                assert False, "We're not learning any more locations"
+                #needy.traverse()
+                break
             last_attempt = len(known)
+        return cls.fml()
+
+    @classmethod
+    def fml(cls):
+        origin = next(iter(v for v in cls.all.values() if v.where is not None)).where
+        top_left = top_right = bottom_right = origin
+
+        for val in cls.all.values():
+            if val.where is None:
+                continue
+
+            if val.where < origin:
+                origin = val.where
+
+            if val.where.x <= top_left.x and val.where.y > top_left.y:
+                top_left = val.where
+
+
+            if val.where.y >= top_right.y and val.where.x >= top_right.x:
+                top_right = val.where
+
+            if val.where.y < bottom_right.y and val.where.x >= bottom_right.x:
+                bottom_right = val.where
+
+        d = (bottom_right.y - top_left.y) * (top_right.x - origin.x) - (bottom_right.x - top_left.x) * (top_right.y - origin.y)
+        if d:
+            uA = ((bottom_right.x - top_left.x) * (origin.y - top_left.y) - (bottom_right.y - top_left.y) * (origin.x - top_left.x)) / d
+            uB = ((top_right.x - origin.x) * (origin.y - top_left.y) - (top_right.y - origin.y) * (origin.x - top_left.x)) / d
+        else:
+            return
+        if not(0 <= uA <= 1 and 0 <= uB <= 1):
+            return
+        x = origin.x + uA * (top_right.x - origin.x)
+        y = origin.y + uA * (top_right.y - origin.y)
+
+        print(x,y)
+        return int(x),int(y)
+        
+
+
 
     @classmethod
     def count_unknown(cls):
@@ -164,7 +204,10 @@ class Mark:
     def traverse(self, level=0, seen=None):
         seen = seen or set()
         if self.name in seen:
-            print(f"{' '*level}{self.name} has already been seen with no known locations")
+            if self.where is None:
+                print(f"{' '*level}{self.name} has already been seen with no known locations")
+            else:
+                print(f"{' '*level}{self.name} has already been seen at {self.where}")
             return
         
         seen.add(self.name)
@@ -178,19 +221,21 @@ class Mark:
             print(f" {' '*level}{kind}")
             match kind:
                 case 'from':
-                    assert False
+                    for rel in self.relations['from']:
+                        print(f"  {' '*level}other")
+                        rel.other.traverse(level=level+2, seen=seen)
                 case 'between':
                     for rel in self.relations['between']:
                         print(f"  {' '*level}R")
-                        rel.left.traverse(level=level+1, seen=seen)
+                        rel.left.traverse(level=level+2, seen=seen)
                         print(f"  {' '*level}L")
-                        rel.right.traverse(level=level+1, seen=seen)
+                        rel.right.traverse(level=level+2, seen=seen)
                 case 'surrounding':
                     for rel in self.relations['surrounding']:
                         print(f"  {' '*level}N")
-                        rel.next.traverse(level=level+1, seen=seen)
+                        rel.next.traverse(level=level+2, seen=seen)
                         print(f"  {' '*level}F")
-                        rel.far.traverse(level=level+1, seen=seen)
+                        rel.far.traverse(level=level+2, seen=seen)
                 case _:
                     assert False
 
@@ -378,11 +423,7 @@ def part_one(data, attempt=False, target="SHOVEL"):
 def part_two(data, attempt=False, target="X"):
     Mark.create_all(data=data)
 
-    Mark.grow_coords(target=target)
-
-    mark = Mark.all[target]
-
-    result = ",".join(str(s) for s in mark.coords)
+    result = ','.join(str(s) for s in Mark.grow_coords(target=target))
 
 
     if attempt:

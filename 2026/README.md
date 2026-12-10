@@ -815,6 +815,24 @@ badness and cycles.
 
 Yeeeeh! Recursion cycles hit it for sure. But hey, this is promising!
 
+### 2026-12-09 20:18:20
+
+Yeeep. I think I'm seeing what I thought I would see. I need to look at it
+through vim to confirm.
+
+### 2026-12-09 20:33:20
+
+Huuuuuuhhhhh. Am I doing this wrong because I'm focusing on the coordinates
+instead of the distances? 
+
+. 
+
+Oh no.
+
+Oh no no no.
+
+I'm gonna hate myself, huh?
+
 ## Day 8
 
 I guess I can start this before I finish with Day 7. So I'm gonna.
