@@ -37,7 +37,24 @@ class Mark:
         return f"Mark(name={self.name!r}, relations={self.relations!r}, where={self.where!r})"
 
     def __str__(self):
-        return f"Mark(name={self.name!r}, how={",".join(self.relations)}, where={self.where!r})"
+        return f"Mark(name={self.name!r}, how={",".join(self.relations)}, where={self.where!r}, wants={self.wants!r})"
+
+    @property
+    def wants(self):
+        my_wants = set()
+        if 'from' in self.relations:
+            for fr in self.relations['from']:
+                my_wants.add((fr.other.name,))
+
+        if 'between' in self.relations:
+            for rel in self.relations['between']:
+                my_wants.add((rel.left.name, rel.right.name))
+
+        if 'surrounding' in self.relations:
+            for rel in self.relations['surrounding']:
+                my_wants.add((rel.next.name, rel.far.name))
+
+        return tuple(sorted(my_wants))
 
     @classmethod
     def create_all(cls, data):
@@ -92,8 +109,9 @@ class Mark:
                 else:
                     known[mark.name] = mark
 
-            with open('/tmp/known.txt', 'w') as f:
-                print('\n'.join(known.keys()), file=f)
+            ##with open('/tmp/known.txt', 'w') as f:
+            #    print('\n'.join(known.keys()), file=f)
+
 
             find_count = 0
             for needy in has_needs.values():

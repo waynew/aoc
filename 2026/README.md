@@ -751,7 +751,27 @@ Oh. I think I see. Maybe. Do I? Ugh. The solution is tickling at my brain but
 it's just not showing up.
 
 At this point I know tha tI'm getting about 1/3 of the coordinates in my
-dataset.
+dataset. The problem that I'm facing is that I'm not seeing the way out. There
+are a lot of pieces; I'm pretty sure that I can compute the location from here
+by jumping to a few other locations but I'm not positive.
+
+Like.... I think what we're seeing is something like:
+
+    A is between C and D
+    D is between P and Q
+    Q is between R and V
+    C is between X and Y
+
+And so we've got this chain of values where we might know, eventually, where the
+thing is. Hrrrnnngh. But I'm not certain.
+
+### 2026-12-09 19:17:37
+
+Ack. Okay. I think I see it now. We've got an algebra.
+
+Right?
+
+Or did I just miss a thing?
 
 ## Day 8
 
