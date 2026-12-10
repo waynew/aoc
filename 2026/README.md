@@ -733,6 +733,26 @@ break and come back to it. I could probably do it the other way - look at the
 positions that I know and then build out anything that I don't know, until I've
 found the target.
 
+### 2026-12-09 16:59:21
+
+Okay, getting back from this after Day 9. Let's take a look-see at the
+"growing" option. This is gonna be a fun thing to see if there are any tricks;
+things where we can't know where they really are. Nothing to try except to try
+it!
+
+### 2026-12-09 18:10:22
+
+Okay, so this was an attempt on the easy mode. It got us somewhere, but not far
+enough I fear.
+
+### 2026-12-09 19:01:28
+
+Oh. I think I see. Maybe. Do I? Ugh. The solution is tickling at my brain but
+it's just not showing up.
+
+At this point I know tha tI'm getting about 1/3 of the coordinates in my
+dataset.
+
 ## Day 8
 
 I guess I can start this before I finish with Day 7. So I'm gonna.
@@ -884,7 +904,7 @@ connections is when we want to report the optional connections...
 
 ### 2026-12-09 16:51:58
 
-Yep! That was it!
+Yep! That was it! Gonna jump back to Day 7 now.
 
 [`day_01.py`]: day_01.py
 [`day_02.py`]: day_02.py
